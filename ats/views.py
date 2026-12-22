@@ -55,7 +55,7 @@ def apply(r, id):
             raise Http404
     from .languages import localize
 
-    form = Apply(r.POST if r.method == "POST" else None, r.FILES, job=j)
+    form = Apply(r.POST, r.FILES, job=j) if r.method == "POST" else Apply(job=j)
     localize(form, r.session.get("lang"))
     if form.is_valid():
         a = form.save(commit=False)

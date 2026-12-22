@@ -72,6 +72,10 @@ class Flow(TestCase):
             self.hr.post(path, {**data, "manual": "Person,email\nX,bad"}), "Row 2"
         )
 
+    def test_blank_form(self):
+        self.assertNotContains(self.client.get(self.url), "This field is required.")
+        self.assertContains(self.client.post(self.url), "This field is required.")
+
     def test_booking(self):
         import datetime
 
