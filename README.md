@@ -2,6 +2,8 @@
 
 **AI-powered recruitment operations and HR assistant for real estate sales and marketing.**
 
+[Proposed production hosting, users and budget](docs/PRODUCTION_PLAN.md) · [Launch checklist](docs/LAUNCH_CHECKLIST.md)
+
 Open [HR operations](http://127.0.0.1:8000/) and sign in. Start with [Integrations](http://127.0.0.1:8000/hr/integrations/) or [HR copilot](http://127.0.0.1:8000/hr/copilot/). [Careers](http://127.0.0.1:8000/careers/) is optional. Existing applicants use private invitations without another registration.
 
 [Import instructions](docs/CANDIDATE_IMPORT_GUIDE.md) · [Integration tests](docs/INTEGRATION_TEST_REPORT.md) · [Voice and telecom feasibility](docs/VOICE_AND_COMMUNICATIONS.md)
