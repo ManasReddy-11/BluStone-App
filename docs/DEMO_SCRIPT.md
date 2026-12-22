@@ -1,0 +1,8 @@
+# Management walkthrough
+
+1. Run demo.cmd once or open the already running HR workspace. Use the local demo sign-in. Review the existing 30 synthetic applications, HR filters and workflow queues.
+2. In Integrations show that Apna Jobs and WorkIndia have no live connections. Preview [the synthetic Apna file](../tests/synthetic/apna-synthetic.csv) against a sales role. Commit in a disposable synthetic instance. Preview WorkIndia for the same role and show the shared contact. Repeat the original export to demonstrate skipping. Check the history and source attribution.
+3. Open the Apna example with a known notice period. Show the contact log. Open Ask for missing details and verify that the known notice period is unchecked. Confirm the synthetic exercise and open the resulting invitation in a private browser profile. Answer interest and availability. No repeat registration.
+4. Record Assessment invited. Generate a new invitation and play a customer scenario. Compare transcript excerpts and the full response. Record human feedback. Demonstrate scheduling through a separate link and enter attendance manually.
+5. In HR copilot, run a CRM skills search. Select a candidate, retrieve facts and prepare a draft. Compare sources and discuss how expiry affects longer-term retention. No message is sent.
+6. Show the optional Careers channel last. Sign out. Do not demonstrate real exports, public links or unvalidated voice functionality.

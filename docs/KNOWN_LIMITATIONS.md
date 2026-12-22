@@ -1,0 +1,12 @@
+# KNOWN LIMITATIONS
+
+## Blockers before real applicants
+
+- This build is a synthetic demo. No legal, HR, translation, penetration, compliance or accessibility signoff. English remains necessary for parts of navigation, errors, privacy and job copy. Validate Kannada and Hindi with native speakers.
+- Local SQLite and in-process caches only exercised. Dedicated deployment isolation needs independent verification. No MFA, managed secrets, comprehensive access audit, shared throttles, queue, alerting or scheduled purge worker. Imported rows expire on access and can be purged by command. Erasure does not scrub external backups. Administrators must handle requests manually.
+- No original résumé files retained. Label matching misses free-form employment history. No OCR, malware scanner or resource-isolated parser. Do not accept untrusted public uploads. Contact and external ID matches are warnings. No merge operation.
+- No board credentials accessed. No live sync, posting, account discovery, remote file import, WhatsApp Cloud or calendar service. Spreadsheet processing assumes a single simple sheet. Formulas unsupported. Long-term reconciliation and automated communications are pending. Invitation links are local and must be delivered by hand. Live data requires a separately authorized deployment.
+- Assessments use fixed turns. Evidence is verbatim with question-mark flags, other interpretation requires manual notes. Scenario changes are frozen when started. No adaptive model conversation or semantic evidence classifier. Local Ollama rehearsal and optional Faster Whisper need offline validation. No cloud mode, measured speech quality, model comparison, usage billing or token telemetry. No voice package installed.
+- Current-record reporting relies on accurate manual events. Unique estimates can combine shared contacts. Repeated Hired events can affect time-to-hire. Milestones are cumulative counts. No cohort normalization or invoice-period matching. No immutable decision histories or automatic stage updates.
+- QR links are local only. Campaign headings are localized, body edits are manual. Browser preview and copy do not constitute publishing. Employer terms and subscription scope require verification.
+- Cross-browser QA, independent screen-reader testing, simultaneous PostgreSQL booking stress, encrypted recovery drills and comprehensive dependency licensing/maintenance review remain outstanding.

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block body %}
+<a href="/hr/integrations/">← Integrations</a><h1>{{source}} settings</h1>
+<div class=cols><article><h2>File import policy</h2><form method=post>{% csrf_token %}{{form.as_p}}<button>Save settings</button></form></article>
+<article><h2>Manual file upload</h2><p>Live connection unavailable. Credentials are never entered here.</p>
+{% if source == 'Apna' %}Use application exports only. Apna applications expire 60 days after the original date, or sooner if your approved policy is shorter. Do not use database unlock lists.{% else %}WorkIndia retention must be verified against your contract. The 30-day demo setting is illustrative only.{% endif %}
+<p>Shortening retention also shortens existing deadlines and can cause deletion on the next request. Increasing it never extends existing imports.</p>
+<p>Invitation placeholders are <code>{job}</code> and <code>{link}</code>. HR must approve each use and deliver the message separately.</p>
+<p>Column mappings are saved per source after a successful import. Adjust them on the upload screen.</p></article></div>
+{% endblock %}

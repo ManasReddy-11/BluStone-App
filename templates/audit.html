@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block body %}<h1>Audit log</h1>{% for e in rows %}<article>{{e.created}} · {{e.actor}} · {{e.action}} <small>{{e.target}}</small></article>{% endfor %}{% endblock %}

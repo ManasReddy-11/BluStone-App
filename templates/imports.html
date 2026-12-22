@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block body %}
+<a href="/hr/integrations/">← Integrations</a>
+<h1>Import from {{source}}</h1>
+<p><a href="?source=Apna">Apna Jobs</a> &nbsp; / &nbsp; <a href="?source=WorkIndia">WorkIndia</a> &nbsp; · &nbsp; <a href="/hr/integrations/{{source}}/history/">Import history</a></p>
+{% if locked %}<article>{{locked}}</article>{% else %}
+{% if batch %}
+<article class="preview"><div class=intro><h2>Preview · {{job}}</h2><a href="#upload">Change mapping ↓</a></div>
+{% if errors %}<p class=danger role=alert>Nothing saved. Correct the errors and upload again.</p>
+{% for file,n,problem in errors|slice:":10" %}<p>{% if file %}File {{file}} · {% endif %}{% if n %}Row {{n}} · {% endif %}{{problem}}</p>{% endfor %}
+<a href="/hr/imports/{{batch.pk}}/errors/">Download {{errors|length}} errors as CSV</a>{% endif %}
+{% for file,line,pairs in detected %}<details><summary>File {{file}} · Header on row {{line}} · {{pairs|length}} fields matched</summary>
+{% for label,column in pairs %}<p>{{label}} ← {{column}}</p>{% endfor %}</details>{% endfor %}
+{% if rows %}<p>{{new_count}} to add · {{batch.skipped}} repeated · {{batch.warnings}} possible duplicates</p>
+<div class=scroll style="max-height:420px"><table><tr><th>File / row</th><th>Candidate</th><th>Match</th><th>Applied / expires</th><th>Platform claims · unverified</th></tr>
+{% for file,n,a,status in rows %}<tr><td>{{file}} / {{n}}</td><td>{{a.name}}<br><small>{{a.email}} {{a.phone}}</small></td><td>{{status}}</td><td>{{a.applied}}<br>{{a.expires_on}}</td><td>{{a.locality}} {{a.qualification}} {{a.experience}} {{a.skills}}<br>{{a.languages}} {{a.expectations}} {{a.notice}} {{a.availability}}<br>Interest · {{a.interest}}<br><small>Candidate ID {{a.external_id|default:"—"}} · Job ID {{a.external_job_id|default:"—"}}</small></td></tr>{% endfor %}</table></div>{% endif %}
+{% if ticket %}<form method=post>{% csrf_token %}
+<p><label><input type=checkbox name=authorized required> {% if synthetic %}I confirm all rows are synthetic.{% else %}I verified the applicable terms, export permissions and retention for these applicants.{% endif %} Keep possible matches separate.</label></p>
+<button name=commit value="{{ticket}}">{% if new_count %}Import {{new_count}} applications{% else %}Confirm skip{% endif %}</button> <small>Preview valid for five minutes</small></form>{% endif %}</article><br>
+{% endif %}
+<div class=cols id=upload><article><h2>Select exports</h2>
+<form method=post enctype="multipart/form-data">{% csrf_token %}<input type=hidden name=source value="{{source}}">
+<label>Job applied for<select required name=job><option value="">Choose a role</option>{% for j in jobs %}<option value="{{j.pk}}" {% if job_id == j.pk|stringformat:"s" %}selected{% endif %}>{{j}}</option>{% endfor %}</select></label>
+<div id=drop><b>Drop CSV or XLSX files here</b><label for=files> or browse</label><input type=file id=files name=file multiple accept=".csv,.xlsx"><small id=chosen aria-live=polite>Up to 5 files · 500 rows total · under 3 MB</small></div>
+<details><summary>Or paste CSV with headers</summary><textarea name=manual aria-label="CSV with headers"></textarea></details>
+<details {% if errors %}open{% endif %}><summary>Adjust column mapping</summary>
+<p>Blank fields use automatic detection. Enter the exact header from your file to override a match. Reselect files after changing mapping.</p>
+{% for k,label,value in fields %}<label>{{label}}<input name="map_{{k}}" maxlength=100 value="{{value}}" placeholder="Automatic"></label>{% endfor %}</details>
+<p class=row><button>Preview import</button>{% if synthetic %}<button class=outline name=example value=1>Try sample</button>{% endif %}</p></form></article>
+<article><h2>Before you upload</h2>
+<p><span class=tag>{{days}} days from application</span></p>
+{% if synthetic %}<p>Use synthetic records only. This workspace has no live connection.</p>{% endif %}
+<p>Use one job per upload. Include the candidate’s name, phone or email{% if source == 'Apna' or not synthetic %}, and original application date{% endif %}. Use YYYY-MM-DD or DD/MM/YYYY.</p>
+<p>Remove sensitive columns. Only recruitment fields are mapped. Use one worksheet with plain values. Convert older XLS files offline to XLSX or CSV with macros disabled.</p>
+<p>Applicants with matching contact details stay separate. A repeated file for the same job and source will be skipped.</p>
+</article></div><script defer src="/intake.js"></script>{% endif %}
+{% endblock %}

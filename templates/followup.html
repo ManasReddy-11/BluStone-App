@@ -1,0 +1,31 @@
+<h3>Contact and interest</h3>
+<form method=post action="/hr/person/{{a.pk}}/contact/">{% csrf_token %}
+<label>Contact status<select name=contact>{% for s in contact_choices %}<option {% if a.contact_status == s %}selected{% endif %}>{{s}}</option>{% endfor %}</select></label>
+<label>Candidate interest<select name=interest>{% for s in interest_choices %}<option {% if a.interest == s %}selected{% endif %}>{{s}}</option>{% endfor %}</select></label>
+<label>Channel<select name=channel><option>Manual</option><option>Job board</option><option>Phone</option><option>Email</option><option>WhatsApp</option><option>In person</option></select></label>
+<label>Interview availability<input maxlength=150 name=availability value="{{a.availability}}"></label>
+<label>Contact notes<textarea name=contact_notes maxlength=1000></textarea></label>
+<button class=outline>Update contact</button></form>
+<details><summary>Contact history · {{a.review.contacts|length}}</summary>
+{% for event in a.review.contacts reversed %}<div class=log><p>{{event.channel}} · {{event.contact}} · {{event.interest}}<br>{{event.availability}} {{event.notes}}<br><small>{{event.by}} · {{event.at}}</small></p></div>{% empty %}<p>No contact events recorded.</p>{% endfor %}</details>
+{% if checklist %}<details><summary>Ask for missing details</summary>
+<p>Only missing details are selected. Include an existing answer only when HR has reason to believe it is outdated.</p>
+<form action="/hr/person/{{a.pk}}/invite/" method=post>{% csrf_token %}<input type=hidden name=purpose value=checkin>
+{% for key,label,missing in checklist %}<p><label><input type=checkbox name=fields value="{{key}}" {% if missing %}checked{% endif %}> {{label}} · {% if missing %}missing{% else %}flag as outdated{% endif %}</label></p>{% endfor %}
+<label><input type=checkbox name=permission required> I verified contact permission and the need for these questions.</label>
+<p>Creating a link replaces any unused invitation for this application.</p><button>Create check-in link</button></form></details>{% endif %}
+{% if a.review.answers %}<details><summary>Candidate updates</summary>{% for x in a.review.answers %}<p>{{x.label}} · {{x.answer}}<br><small>{{x.at}} · Previous response {{x.previous|default:"—"}}</small></p>{% endfor %}</details>{% endif %}
+{% if a.invitation_until %}<form action="/hr/person/{{a.pk}}/invite/" method=post>{% csrf_token %}<p>{{a.invitation_stage}} link expires {{a.invitation_until}} IST</p><button name=revoke>Revoke unused invitation</button></form>{% endif %}
+{% if a.stage == 'Assessment invited' or a.stage == 'Interview scheduled' %}
+<form method=post action="/hr/person/{{a.pk}}/invite/">{% csrf_token %}
+{% if a.contact_status != 'Do not contact' and a.interest != 'Not interested' %}
+<p><label><input type=checkbox name=permission required> Authorized to contact this candidate. I will verify the recipient and review the message.</label></p>
+<button>Generate private invitation</button>
+{% endif %}
+</form>{% endif %}
+{% for d,review in matches %}
+<details><summary>{% if review %}{{review.confirmed|yesno:"Confirmed match,Distinct applicants"}} · {{review.reviewer}}{% else %}Possible duplicate{% endif %} · {{d.source}}</summary>
+<p><a href="/hr/person/{{d.id}}/">{{d.name}} · {{d.job}}</a></p><p>Both applications and sources will be kept.</p>
+<form method=post action="/hr/person/{{a.pk}}/match/{{d.pk}}/">{% csrf_token %}<button name=decision value=same>Same candidate</button> <button name=decision value=different>Different people</button></form>
+</details>
+{% endfor %}

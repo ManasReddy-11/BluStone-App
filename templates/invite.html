@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block body %}
+<article><h1>Private invitation</h1><p>For {{a.name}} · {{a.invitation_stage}} · Valid once until {{a.invitation_until}} IST.</p><label>Review, then copy for an authorized channel<textarea style="height:180px" readonly>{{draft}}</textarea></label><p>Nothing has been sent. This loopback link works on this computer only. Do not forward to anyone else.</p><a href="/hr/person/{{a.pk}}/">Return to application</a></article>
+{% endblock %}

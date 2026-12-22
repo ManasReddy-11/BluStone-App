@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block body %}
+<article><h1>Your invitation</h1><p>Continue to open your private application on this device.</p><form method=post>{% csrf_token %}<label>Private invitation code<input id=invite-code type=password name=code required autocomplete=off></label><button>Continue</button></form></article><script defer src="/intake.js"></script>
+{% endblock %}

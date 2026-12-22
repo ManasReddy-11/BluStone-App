@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block body %}<article><h1>Track application</h1><form method=post>{% csrf_token %}<label>Private reference<input type=password name=key required></label><button>View status</button></form></article>{% endblock %}

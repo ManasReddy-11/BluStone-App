@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block body %}
+<section class=signin>
+<article class=brand><small>HireLocal AI</small><h1>Recruitment operations &amp; HR assistant</h1>
+<p>For real estate sales and marketing teams.</p>
+<svg viewBox="0 0 430 160" stroke="#6de0c5" fill="none" aria-hidden="true"><defs><pattern id="windows" width="14" height="17" patternUnits="userSpaceOnUse"><path d="M1 1h7v10H1z"/></pattern></defs><path d="M0 160V86l52-20 56 20v74M52 66v94M108 160V53l105-47 54 25v129M213 6v154M247 160V91l77-37 64 37v69M324 54v106"/><path fill="url(#windows)" d="M124 160V63l76-34v131M265 160v-60l46-20v80M64 160V83l32 15v62"/></svg></article>
+<article><h2>HR sign in</h2><form action="/login/{% if request.GET.next %}?next={{request.GET.next|urlencode}}{% endif %}" method=post>{% csrf_token %}{{form.as_p}}<button>Sign in</button></form><p><small>Authorized staff only</small></p><hr><p>Received an invitation? Open the private link HR sent you. No registration is needed.</p></article></section>
+{% endblock %}

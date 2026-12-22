@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="intro"><div><h1>Integrations</h1><p>Import candidate exports into your recruitment pipeline.</p></div>
+<a class="outline" href="/hr/reports/">Compare sources →</a></div>
+<div class="sources">
+{% for c in cards %}
+<article class="source-card">
+<header><span class="mark {{c.name}}" aria-hidden="true">{% if c.name == 'Apna' %}A{% else %}W{% endif %}</span>
+<div><h2>{{c.name}}{% if c.name == 'Apna' %} Jobs{% endif %}</h2><small>Manual upload · CSV &amp; XLSX</small></div>
+<span class="offline">Not connected</span></header>
+<section class="stats">
+<div><strong>{{c.total}}</strong><small>Unique imports*</small></div>
+<div><strong>{{c.new}}</strong><small>New applications</small></div>
+<div><strong>{{c.duplicates}}</strong><small>Possible duplicates</small></div>
+<div><strong>{{c.failed}}</strong><small>Failed imports</small></div>
+</section>
+<div class="pair"><span>Last successful import</span><b>{{c.last.committed|date:"j M Y, H:i"|default:"None yet"}}</b></div>
+<div class="pair"><span>Retention</span><b>{% if c.days %}{{c.days}} days{% if c.demo %} · Demo{% endif %}{% else %}Pending review{% endif %}</b></div>
+<div class="pair"><span>Live connection</span><b>{{c.health}}</b></div>
+<div class="row actions">{% if can_import %}<a class=btn href="/hr/imports/?source={{c.name}}">↑ Upload file</a>{% endif %}
+{% if user.is_superuser %}<a href="/hr/integrations/{{c.name}}/settings/">Configure</a>{% endif %}
+<a href="/hr/integrations/{{c.name}}/history/">Import history</a></div>
+</article>
+{% endfor %}
+</div>
+<p><small>* Estimated unique candidates among current imports. New means still in Applied. Possible duplicates counts imported applications with unresolved matches.</small></p>
+<details><summary>What does “not connected” mean?</summary>
+<p>File uploads are local. No subscription credentials or credits are used. Official API, ATS and Google Sheets access require separate authorization. Never upload restricted or expired exports.</p>
+{% if not can_import %}Ask your administrator for the permission to add import batches.{% endif %}</details>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block body %}
+<article style="max-width:680px;margin:auto">
+{% if done %}<h2>Thank you · ಧನ್ಯವಾದಗಳು · धन्यवाद</h2>Your check-in has ended. You may close this page.
+{% elif not field %}<small>{{job.title}}</small><h1>Quick check-in</h1>
+<p>HR already has your application. This optional automated conversation collects only missing details or updates for human review. Skip any question or stop at any time.</p>
+<p>ಮಾಹಿತಿ ನವೀಕರಣ ಐಚ್ಛಿಕ. ಯಾವುದೇ ಪ್ರಶ್ನೆ ಬಿಡಬಹುದು. · जानकारी देना वैकल्पिक है। आप कोई भी सवाल छोड़ सकते हैं।</p>
+<form method=post>{% csrf_token %}<label><input required type=checkbox name=agree> I agree to share my replies with HR for this application. <a href="/careers/#privacy" target=_blank>Notice v1</a></label>
+<p class=row><button name=lang value=en>English</button><button name=lang value=kn>ಕನ್ನಡ</button><button name=lang value=hi>हिन्दी</button></p><button class=outline formnovalidate name=stop>Stop</button></form>
+{% else %}<section lang="{{lang_code}}"><h2 id=prompt>{{prompt}}</h2><button class=outline id=listen>Listen locally</button>
+{% if speech and field != 'interest' %}<p><label><input type=checkbox id=permission> I consent to local transcription of up to 25 seconds of speech. Audio is discarded after processing. Check the text before sending.</label></p><button id=mic>Record reply</button>{% endif %}
+<p role=status id=note></p><script defer src="/voice.js"></script>
+<form method=post>{% csrf_token %}<input type=hidden name=field value="{{field}}">
+{% if field == 'interest' %}<p class=row>{% for value,label in options %}<button name=answer value="{{value}}">{{label}}</button>{% endfor %}</p>
+{% else %}<label>Reply · ಉತ್ತರ · उत्तर<textarea required name=answer id=answer maxlength="{{limit}}"></textarea></label><button>Submit · ಕಳುಹಿಸಿ · भेजें</button>{% endif %}
+<p class=row><button class=outline name=skip formnovalidate>Skip · ಬಿಡಿ · छोड़ें</button><button class=outline name=stop formnovalidate>Stop · ನಿಲ್ಲಿಸಿ · रोकें</button></p></form></section>{% endif %}</article>
+{% endblock %}

@@ -1,0 +1,3 @@
+# Development boundaries
+
+Use synthetic fixtures and isolated Django test databases. Never stage .private, .secret, environment files, databases, credentials or candidate data. Keep external requests disabled. Never automate sourcing, consequential employment decisions, messaging or billing. Keep all generated text unverified and reviewable. Validate changes with manage.py test, the separate tests.browser suite and makemigrations --check --dry-run. Document provider limits and untested assumptions. Preserve manual text workflows.

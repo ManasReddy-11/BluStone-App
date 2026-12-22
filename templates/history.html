@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+<a href="/hr/integrations/">← Integrations</a><h1>{{source}} import history</h1>
+<p>Previews expire in five minutes. A repeated upload leaves existing records untouched.</p>
+<div class=scroll><table><thead><tr><th>When · IST</th><th>Role / operator</th><th>Result</th><th>Files</th><th>Added</th><th>Skipped</th><th>Flagged</th><th>Actions</th></tr></thead><tbody>
+{% for b in batches %}<tr><td>{{b.created|date:"d M Y · H:i"}}<br><small>{{b.id|truncatechars:9}} {% if b.synthetic %}· Demo{% endif %}</small></td><td>{{b.job|default:"—"}}<br><small>{{b.actor}}</small></td><td><span class="{% if b.status == 'Failed' %}danger{% else %}tag{% endif %}">{{b.status}}</span>{% if b.rolled_back_by %}<br>{{b.rolled_back_by}}{% endif %}</td>
+<td>{{b.file_count}}</td><td>{{b.added}}</td><td>{{b.skipped}}</td><td>{{b.warnings}}</td>
+<td>{% if b.errors %}{% if perms.ats.add_importbatch %}<a href="/hr/imports/{{b.id}}/errors/">Errors CSV</a>{% endif %}
+{% elif b.status == 'Imported' %}<a href="/hr/?batch_id={{b.id}}">View applications</a>
+{% if user.is_superuser %}<details><summary>Roll back</summary><form method=post action="/hr/imports/{{b.id}}/rollback/">{% csrf_token %}<label>Remove untouched records<br>Type ROLLBACK<input name=confirm required pattern="ROLLBACK"></label><button>Confirm rollback</button></form></details>{% endif %}{% endif %}</td></tr>{% empty %}<tr><td colspan=8>No uploads for this source yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
