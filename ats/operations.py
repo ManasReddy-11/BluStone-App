@@ -54,6 +54,13 @@ def available():
     )
 
 
+def release(r, a):
+    """Free an upcoming interview time. Past ones stay on record. The caller saves."""
+    if a.slot and a.slot.start > timezone.now():
+        a.slot = None
+        log(r, "Booking released", a)
+
+
 @transaction.atomic
 def booking(r):
     a = get_object_or_404(

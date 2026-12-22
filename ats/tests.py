@@ -93,6 +93,35 @@ class Flow(TestCase):
         self.client.post("/booking/")
         self.assertFalse(Application.objects.filter(slot=s).exists())
 
+    def test_released_slots(self):
+        import datetime
+
+        s = Slot.objects.create(
+            start=timezone.now() + datetime.timedelta(days=2), location="Demo"
+        )
+
+        def booked():
+            client = Client()
+            client.post(self.url, self.data)
+            a = Application.objects.get(reference=client.session["key"])
+            Application.objects.filter(pk=a.pk).update(stage="Interview scheduled")
+            client.post("/booking/", {"slot": s.id})
+            # Fails if the previous applicant still holds the time.
+            self.assertEqual(Slot.objects.get().application, a)
+            return client, f"/hr/person/{a.pk}/"
+
+        for kind in ("Withdraw", "Deletion"):
+            client, _ = booked()
+            client.post("/portal/", {"kind": kind})
+        _, path = booked()
+        self.hr.post(path, dict(stage="Closed"))
+        self.assertEqual(Audit.objects.filter(action="Booking released").count(), 3)
+        _, path = booked()
+        self.hr.post(path, dict(stage="Interview completed"))
+        Slot.objects.update(start=timezone.now() - datetime.timedelta(days=1))
+        self.hr.post(path, dict(stage="Closed"))
+        self.assertTrue(Application.objects.filter(stage="Closed", slot=s).exists())
+
     def test_documents(self):
         import zipfile
         from django.core.files.uploadedfile import SimpleUploadedFile as File

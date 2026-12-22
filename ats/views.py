@@ -101,8 +101,10 @@ def portal(r):
         if kind in ["Access", "Correction", "Deletion", "Withdraw"]:
             if kind in ("Withdraw", "Deletion"):
                 from .followup import cancel
+                from .operations import release
 
                 cancel(a)
+                release(r, a)
                 a.review.pop("checkin", None)
                 a.contact_status = "Do not contact"
             a.requests.append(
@@ -205,10 +207,13 @@ def profile(r, id):
             return redirect("/hr/")
         if r.POST.get("stage") in STAGES:
             from .followup import cancel
+            from .operations import release
 
             if a.stage != r.POST["stage"]:
                 cancel(a)
             a.stage = r.POST["stage"]
+            if a.stage == "Closed":
+                release(r, a)
             a.events.append(
                 dict(
                     stage=a.stage,
