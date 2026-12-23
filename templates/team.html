@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load clock %}
+{% block body %}
+<div class=workhead><div><span class=opsTitle>Administrator</span><h1>Team</h1></div></div>
+{% if link %}<article class=result role=status><h2>Private link for {{person.first_name|default:person.username}}</h2>
+<p>Send this to {{person.email|default:person.username}} yourself. It lets them choose a password, works once and expires in three days. It is not shown again.</p>
+<label>One-time link<textarea readonly style="height:84px">{{link}}</textarea></label></article>{% endif %}
+<div class=cols>
+<article><h2>Add a person</h2><form method=post>{% csrf_token %}{{form.as_p}}<button>Add and create link</button></form></article>
+<div>{% for p,role in people %}<article class=result>
+<div class=intro><h2>{{p.first_name|default:p.username}}</h2><span class="{% if p.is_active %}tag{% else %}danger{% endif %}">{% if p.is_active %}Active{% else %}Disabled{% endif %}</span></div>
+<p>{{p.username}}<br><small>Last sign-in · {{p.last_login|when|default:"never"}}</small></p>
+{% if p == user %}<small>This is you. Another administrator can change your role.</small>{% else %}
+<form method=post action="/hr/team/{{p.pk}}/">{% csrf_token %}<label>Role<select name=role>{% for k,label in roles %}<option value="{{k}}" {% if role == k %}selected{% endif %}>{{label}}</option>{% endfor %}</select></label>
+<p class=row><button name=action value=role class=outline>Save role</button>{% if p.is_active %}<button name=action value=link class=outline>New password link</button><button name=action value=disable class=outline>Disable</button>{% else %}<button name=action value=enable class=outline>Enable</button>{% endif %}</p></form>{% endif %}
+</article>{% endfor %}</div></div>
+{% endblock %}

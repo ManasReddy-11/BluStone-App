@@ -1,1 +1,14 @@
-{% extends "base.html" %}{% block body %}<h1>Interviews</h1><div class=cols><article><h2>New slot · IST</h2>30 minutes, on the hour or half hour. Move a candidate to Interview scheduled to enable booking.<form method=post>{% csrf_token %}{{form.as_p}}<button>Create slot</button></form></article><article>{% for s in slots %}<p>{{s}} · {{s.application.name|default:'Open'}}</p>{% empty %}No slots yet.{% endfor %}</article></div>{% endblock %}
+{% extends "base.html" %}
+{% block body %}
+<div class=workhead><h1>Interviews</h1></div>
+<div class=cols>
+<article><h2>Add a time · IST</h2><p>Each interview lasts 30 minutes and starts on the hour or half hour. Candidates can book once you move them to Interview scheduled.</p>
+<form method=post>{% csrf_token %}{{form.as_p}}<button>Create slot</button></form></article>
+<div>
+<article class=result><h2>Upcoming</h2>
+{% for s in upcoming %}<div class=slot><span>{{s}}<br>{% if s.application %}<a href="/hr/person/{{s.application.pk}}/">{{s.application.name}}</a> · {{s.application.job}}{% else %}<small>Open for booking</small>{% endif %}</span>
+<form method=post action="/hr/interviews/{{s.pk}}/">{% csrf_token %}{% if s.application %}<button class=outline name=cancel>Cancel booking</button>{% else %}<button class=outline name=remove>Remove</button>{% endif %}</form></div>
+{% empty %}<p>No upcoming times. Add one to let candidates book.</p>{% endfor %}</article>
+{% if past %}<details><summary>Past interviews</summary>{% for s in past %}<p>{{s}} · {{s.application.name|default:"Not booked"}}</p>{% endfor %}</details>{% endif %}
+</div></div>
+{% endblock %}

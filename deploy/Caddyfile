@@ -1,0 +1,15 @@
+# Each company adds one file to "sites": its address and the name of its app.
+# HTTPS certificates are requested and renewed automatically. Visits are not logged.
+(company) {
+	encode zstd gzip
+	request_body {
+		max_size 3MB
+	}
+	header -Server
+	reverse_proxy {args[0]}.app:8000 {
+		# An upgrade restarts the app within seconds. Visitors wait instead of seeing an error.
+		lb_try_duration 20s
+	}
+}
+
+import /etc/caddy/sites/*.caddy

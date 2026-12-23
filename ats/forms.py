@@ -77,11 +77,25 @@ class Opening(f.ModelForm):
 
 
 class Settings(f.ModelForm):
-    whatsapp = f.RegexField(r"^[1-9][0-9]{7,14}$", required=False)
+    whatsapp = f.RegexField(
+        r"^[1-9][0-9]{7,14}$",
+        required=False,
+        label="WhatsApp number with country code · optional",
+    )
 
     class Meta:
         model = Office
-        fields = "__all__"
+        fields = "name contact location map_link whatsapp about retention_days privacy approved".split()
+        labels = {
+            "name": "Company name",
+            "contact": "HR email shown to applicants",
+            "location": "Office location",
+            "map_link": "Map link · optional",
+            "about": "One line about the company · optional",
+            "approved": "These details are correct. Show our jobs to applicants",
+            "retention_days": "Days until an application is due for a deletion review",
+            "privacy": "Your own privacy text or a link to it, shown with the notice · optional",
+        }
 
     def clean_map_link(self):
         u = self.cleaned_data["map_link"]

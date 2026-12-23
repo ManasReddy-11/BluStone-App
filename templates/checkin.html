@@ -7,7 +7,7 @@
 <p>ಮಾಹಿತಿ ನವೀಕರಣ ಐಚ್ಛಿಕ. ಯಾವುದೇ ಪ್ರಶ್ನೆ ಬಿಡಬಹುದು. · जानकारी देना वैकल्पिक है। आप कोई भी सवाल छोड़ सकते हैं।</p>
 <form method=post>{% csrf_token %}<label><input required type=checkbox name=agree> I agree to share my replies with HR for this application. <a href="/careers/#privacy" target=_blank>Notice v1</a></label>
 <p class=row><button name=lang value=en>English</button><button name=lang value=kn>ಕನ್ನಡ</button><button name=lang value=hi>हिन्दी</button></p><button class=outline formnovalidate name=stop>Stop</button></form>
-{% else %}<section lang="{{lang_code}}"><h2 id=prompt>{{prompt}}</h2><button class=outline id=listen>Listen locally</button>
+{% else %}<section lang="{{lang_code}}"><h2 id=prompt>{{prompt}}</h2><button class=outline id=listen>Listen</button>
 {% if speech and field != 'interest' %}<p><label><input type=checkbox id=permission> I consent to local transcription of up to 25 seconds of speech. Audio is discarded after processing. Check the text before sending.</label></p><button id=mic>Record reply</button>{% endif %}
 <p role=status id=note></p><script defer src="/voice.js"></script>
 <form method=post>{% csrf_token %}<input type=hidden name=field value="{{field}}">

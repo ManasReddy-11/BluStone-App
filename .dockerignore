@@ -1,0 +1,9 @@
+*
+!requirements.txt
+!manage.py
+!hire
+!ats
+!templates
+**/__pycache__
+**/*.pyc
+ats/tests.py

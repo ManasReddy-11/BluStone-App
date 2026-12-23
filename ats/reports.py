@@ -176,7 +176,7 @@ def report(r):
         except (ValueError, InvalidOperation, KeyError):
             messages.error(r, "Check amount.")
         return redirect(r.path)
-    allrows = list(Application.objects.all())
+    allrows = list(Application.objects.defer("resume", "answer"))
     results = []
     costs = dict(Source.objects.values_list("name", "cost"))
     for s in SOURCES:

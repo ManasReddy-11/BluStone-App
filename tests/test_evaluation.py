@@ -1,11 +1,11 @@
 from ats.practice import ScenarioEngine, LLMProvider, FOLLOW, cache, json, os
 from ats.models import Job
 from ats.resume import extract
-from django.test import SimpleTestCase
+from django.test import TestCase
 from unittest.mock import patch
 
 
-class Bench(SimpleTestCase):
+class Bench(TestCase):
     def test_evidence(self):
         for n in range(30):
             sep = [": ", " - ", " – "][n % 3]

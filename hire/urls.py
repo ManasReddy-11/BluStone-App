@@ -1,7 +1,7 @@
 from django.urls import path
 from django.contrib.auth.views import LoginView, LogoutView
 from ats import views as v
-from ats import intake, followup, checkin, copilot
+from ats import intake, followup, checkin, copilot, team
 from ats import operations as o
 from ats.practice import practice
 from ats.speech import voice
@@ -10,6 +10,11 @@ from ats import reports as rep
 from ats.privacy import correct
 
 urlpatterns = [
+    path("healthz/", v.healthz),
+    path("hr/team/", team.team),
+    path("hr/team/<int:id>/", team.member),
+    path("hr/password/", team.ChangePassword.as_view()),
+    path("set-password/<uidb64>/<token>/", team.SetPassword.as_view()),
     path("hr/correct/<uuid:id>/", correct),
     path(
         "poster.js",
@@ -25,6 +30,7 @@ urlpatterns = [
     ),
     path("practice/", practice),
     path("hr/interviews/", o.calendar),
+    path("hr/interviews/<uuid:id>/", o.change_slot),
     path("booking/", o.booking),
     path("hr/verify/<uuid:id>/", o.verify),
     path("hr/imports/", intake.imports),
@@ -47,7 +53,10 @@ urlpatterns = [
     path("job/<uuid:id>/", v.apply),
     path("status/", v.status),
     path("portal/", v.portal),
-    path("login/", LoginView.as_view(template_name="login.html")),
+    path(
+        "login/",
+        LoginView.as_view(template_name="login.html", form_class=team.SignIn),
+    ),
     path("logout/", LogoutView.as_view()),
     path("hr/", v.dashboard),
     path("hr/copilot/", copilot.copilot),

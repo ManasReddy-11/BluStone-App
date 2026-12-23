@@ -30,6 +30,7 @@ class Office(m.Model):
     about = m.TextField(blank=True)
     approved = m.BooleanField(default=False)
     retention_days = m.PositiveIntegerField(default=90)
+    privacy = m.TextField(blank=True, max_length=4000)
     demo = m.BooleanField(default=False, editable=False)
 
 

@@ -11,6 +11,10 @@ HireLocal AI is an AI-powered recruitment operations and HR assistant for real e
 - Staff copilot routes bounded natural-language requests to explicit ORM queries and deterministic summaries. No raw SQL generation, implicit candidate ranking, external prompts, automatic calls, messages or decisions. Anonymous users have no access to internal facts or analytics.
 - Email, WhatsApp and telephony delivery stay outside the service. Only a human may deliver an approved message after verifying authorization. Localhost invitation URLs are for the same machine.
 
+## Hosting
+
+One small server runs several companies. Each has its own app, database, network, secrets and copies behind a shared proxy. [Hosting](HOSTING.md#how-it-fits-together) shows the parts. Import previews and request limits are kept in the table shared_state of the company's database, so several app processes agree on them. SQLite keeps them in memory and is for one process.
+
 ## Rollout
 
 No cloud AI path. Synthetic data only. A new model must pass documented quality checks before selection. Contract, privacy, domain, worker, hosting, recovery and security gates remain separate from code availability.

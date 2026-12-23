@@ -1,0 +1,15 @@
+# One pull request a week with the latest fixes. The tests run on it before anyone merges.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule: {interval: weekly}
+    groups:
+      libraries: {patterns: ["*"]}
+    ignore:
+      # Stay on Django's long-term support releases. The next one is 6.2.
+      - dependency-name: django
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: monthly}

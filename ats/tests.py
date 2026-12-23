@@ -169,7 +169,7 @@ class Flow(TestCase):
     def test_reporting(self):
         a = self.submit()
         self.hr.post("/hr/reports/", dict(source="Apna", cost="10"))
-        self.assertContains(self.hr.get("/hr/reports/"), "10.00")
+        self.assertContains(self.hr.get("/hr/reports/"), "<td>10</td>")
         self.assertEqual(self.hr.get(f"/hr/outcome/{a.id}/").status_code, 200)
         self.assertContains(self.hr.post("/hr/health/"), "checking")
 
@@ -187,8 +187,11 @@ class Flow(TestCase):
         self.assertEqual(self.client.get("/portal/").status_code, 302)
 
     def test_limits(self):
-        for _ in range(11):
-            result = self.client.post("/status/", dict(key="invalid"))
+        from unittest.mock import patch
+
+        with patch("ats.guard.time", return_value=0):
+            for _ in range(11):
+                result = self.client.post("/status/", dict(key="invalid"))
         self.assertEqual(result.status_code, 429)
 
     def test_correct(self):

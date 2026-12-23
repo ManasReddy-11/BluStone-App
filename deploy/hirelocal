@@ -1,0 +1,368 @@
+#!/usr/bin/env bash
+# Runs HireLocal for several companies on one Linux server.
+# Each company gets its own app, database, secrets, network and backups.
+set -euo pipefail
+shopt -s inherit_errexit
+umask 077
+
+SELF=$(readlink -f "$0")
+ROOT=$(dirname "$(dirname "$SELF")")
+STATE=${HIRELOCAL_STATE:-/etc/hirelocal}
+BACKUPS=${HIRELOCAL_BACKUPS:-/var/backups/hirelocal}
+KEEP_DAYS=7
+OFFSITE= PING_URL=
+[[ ! -f $STATE/server.env ]] || . "$STATE/server.env"
+
+usage() {
+  cat <<'HELP'
+hirelocal <command>
+
+  add <name> <address> <admin email> "<Company>"   Start a new company and print its sign-in link
+  demo <address>                                   Start a demo with invented data, reset every night
+  list                                             Show every company, its health and last backup
+  address <name> <address> [more addresses]        Change where a company is served
+  password-link <name> <email>                     New one-time password link for a staff member
+  allow-imports <name>                             Accept real job board files, once contracts are checked
+  run <name> <manage.py command>                   For example: hirelocal run acme retention
+  logs <name>                                      Follow a company's error log
+
+  upgrade [name]                                   Move to the code in this folder, one company at a time
+  backup <name>                                    Take and check an encrypted copy now
+  restore <name> <file>                            Go back to a copy. The replaced data is kept for 7 days
+  recover                                          Rebuild every company on an empty server from backups
+  remove <name>                                    Delete a company, its data and its backups
+  nightly                                          Upkeep and backups. The server's timer runs this
+HELP
+}
+
+fail() { echo "hirelocal: $*" >&2; exit 1; }
+secret() { openssl rand -hex 32; }
+folder() { echo "$STATE/clients/$1"; }
+need() { [[ -n ${1:-} && -d $(folder "$1") ]] || fail "No company called '${1:-}'. Try: hirelocal list"; }
+clients() { local d; for d in "$STATE"/clients/*/; do [[ ! -d $d ]] || basename "$d"; done; }
+setting() { sed -n "s/^$2=//p" "$(folder "$1")/$3.env"; }
+change() { sed -i "s|^$2=.*|$2=$4|" "$(folder "$1")/$3.env"; }
+is_demo() { [[ $(setting "$1" HIRELOCAL_DEMO app) == 1 ]]; }
+
+compose() { local c=$1; shift; docker compose --progress quiet --env-file "$(folder "$c")/compose.env" -f "$ROOT/deploy/compose.yml" "$@"; }
+proxy() { PROXY=$STATE/proxy docker compose --progress quiet -f "$ROOT/deploy/proxy.yml" "$@"; }
+manage() { local c=$1; shift; compose "$c" run --rm -T --quiet-pull app python manage.py "$@"; }
+sql() { local c=$1; shift; compose "$c" exec -T db psql -v ON_ERROR_STOP=1 -qAt -U hirelocal "$@" </dev/null; }
+seal() { openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass "file:$STATE/backup.key"; }
+unseal() { openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass "file:$STATE/backup.key"; }
+
+confirm() {
+  local answer
+  echo "$2" >&2
+  read -rp "Type $1 to continue: " answer || true
+  [[ $answer == "$1" ]] || fail "Stopped. Nothing was changed."
+}
+
+init() {
+  mkdir -p "$STATE"/clients "$STATE"/proxy/sites "$BACKUPS"
+  [[ -s $STATE/backup.key ]] || secret > "$STATE/backup.key"
+  [[ -f $STATE/server.env ]] || cat > "$STATE/server.env" <<'ENV'
+# Second copy of every backup, away from this server. Any rclone remote works, such as r2:my-bucket
+OFFSITE=
+# Opened after every successful night. Use a check that alerts you when it stays silent.
+PING_URL=
+ENV
+  docker network inspect hirelocal-web >/dev/null 2>&1 || docker network create --internal hirelocal-web >/dev/null
+  cp "$ROOT/deploy/Caddyfile" "$STATE/proxy/Caddyfile"
+  proxy up -d --quiet-pull 2>"$STATE/proxy/last-error" || {
+    cat "$STATE/proxy/last-error" >&2
+    fail "The web proxy did not start. The reason is above. Often another program already uses port 80 or 443."
+  }
+  reload
+}
+
+reload() {
+  local n
+  for n in 1 2 3 4 5 6 7 8 9 10; do
+    proxy exec -T caddy caddy reload --config /etc/caddy/Caddyfile >/dev/null 2>"$STATE/proxy/last-error" && return
+    sleep 1
+  done
+  cat "$STATE/proxy/last-error" >&2
+  fail "The web proxy did not accept the change. Existing addresses keep working."
+}
+
+publish() { # publish <name> <address...>
+  local c=$1 all; shift
+  all=$(printf ', %s' "$@")
+  printf '%s {\n\timport company %s\n}\n' "${all:2}" "$c" > "$STATE/proxy/sites/$c.caddy"
+  reload
+}
+
+check_address() { # check_address <name> <address>
+  [[ $2 =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9-]*[a-z0-9]$ ]] || fail "'$2' is not a web address. Use something like hr.example.com, in small letters."
+  local other
+  for other in $(clients); do
+    [[ $other == "$1" || ",$(setting "$other" HIRELOCAL_HOSTS app)," != *",$2,"* ]] || fail "$2 already belongs to $other."
+  done
+  getent hosts "$2" >/dev/null || echo "Note: $2 does not point anywhere yet. Add a DNS record for this server. HTTPS starts by itself after that."
+}
+
+build() { # Build this folder on the latest base image and print the version: a fingerprint of both.
+  local base version
+  cd "$ROOT"
+  base=$(sed -n 's/^FROM //p' Dockerfile)
+  docker pull --quiet "$base" >/dev/null
+  version=$({ docker image inspect -f '{{.Id}}' "$base"; tar --sort=name --mtime=@0 --owner=0 --group=0 --mode=a=rX \
+    -cf - Dockerfile requirements.txt manage.py hire ats templates; } | sha256sum | cut -c1-12)
+  docker image inspect "hirelocal:$version" >/dev/null 2>&1 || docker build --quiet -t "hirelocal:$version" . >/dev/null
+  echo "$version"
+}
+
+prepare() { # Check that the recorded version loads, then bring the database up to date for it.
+  compose "$1" run --rm -T --quiet-pull app sh -c \
+    "python -c 'import hire.wsgi' && python manage.py migrate --no-input -v0 && python manage.py createcachetable -v0"
+}
+
+start() { # Start the recorded version and wait until it answers.
+  local n
+  compose "$1" up -d --quiet-pull --remove-orphans >/dev/null 2>&1 || true
+  for n in $(seq 60); do
+    compose "$1" exec -T app python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz/', timeout=4)" >/dev/null 2>&1 && return
+    sleep 1
+  done
+  compose "$1" logs --tail 15 app >&2 || true
+  return 1
+}
+
+discard() { # Remove everything that belongs to one company from this server.
+  if [[ -f $STATE/proxy/sites/$1.caddy ]]; then rm -f "$STATE/proxy/sites/$1.caddy"; reload; fi
+  compose "$1" down --volumes --remove-orphans --timeout 20 >/dev/null 2>&1
+  rm -rf "$(folder "$1")"
+}
+
+create() { # create <name> <address> <demo 0 or 1> <demo password>
+  local c=$1 dir password version
+  [[ $c =~ ^[a-z][a-z0-9-]{1,30}$ ]] || fail "Use a short name of small letters, numbers and dashes, such as sunrise."
+  dir=$(folder "$c")
+  [[ ! -e $dir ]] || fail "$c already exists."
+  [[ -f $STATE/proxy/Caddyfile ]] || fail "Run deploy/server-setup.sh first."
+  check_address "$c" "$2"
+  UNFINISHED=$c
+  trap '[[ -z $UNFINISHED ]] || { echo "Setup of $UNFINISHED did not finish. Removing it." >&2; discard "$UNFINISHED"; }' EXIT
+  mkdir "$dir"
+  password=$(secret)
+  printf 'CLIENT=%s\nFOLDER=%s\nVERSION=%s\n' "$c" "$dir" none > "$dir/compose.env"
+  version=$(build)
+  change "$c" VERSION compose "$version"
+  printf 'POSTGRES_PASSWORD=%s\n' "$password" > "$dir/db.env"
+  printf 'SECRET_KEY=%s\nPGPASSWORD=%s\nHIRELOCAL_HOSTS=%s\nHIRELOCAL_DEMO=%s\nHIRELOCAL_DEMO_PASSWORD=%s\nALLOW_AUTHORIZED_EXPORTS=0\n' \
+    "$(secret)" "$password" "$2" "$3" "$4" > "$dir/app.env"
+  prepare "$c"
+}
+
+launch() { # launch <name> <address>
+  start "$1" || fail "$1 did not start."
+  publish "$1" "$2"
+  UNFINISHED=
+}
+
+add() {
+  [[ $# == 4 ]] || fail 'Usage: hirelocal add <name> <address> <admin email> "<Company>"'
+  local link
+  create "$1" "$2" 0 ""
+  link=$(manage "$1" setup_client --email "$3" --company "$4")
+  launch "$1" "$2"
+  echo
+  echo "$4 is ready at https://$2"
+  echo "Send this one-time link to $3. It expires in three days:"
+  echo "$link"
+}
+
+demo() {
+  [[ $# == 1 ]] || fail "Usage: hirelocal demo <address>"
+  local password; password=$(secret); password=${password:0:16}
+  create demo "$1" 1 "$password"
+  manage demo demo >/dev/null
+  launch demo "$1"
+  echo
+  echo "The demo is ready at https://$1"
+  echo "Sign in as demo with password $password"
+  echo "It holds invented data only and starts afresh every night."
+}
+
+list() {
+  local c state last
+  printf '%-16s %-34s %-10s %-14s %s\n' COMPANY ADDRESS STATE VERSION "LAST BACKUP"
+  for c in $(clients); do
+    state=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "hirelocal-$c-app-1" 2>/dev/null) || state=stopped
+    last=$(ls -1 "$BACKUPS/$c" 2>/dev/null | grep '\.dump\.enc$' | tail -1) || last=none
+    ! is_demo "$c" || last="not needed"
+    printf '%-16s %-34s %-10s %-14s %s\n' "$c" "$(setting "$c" HIRELOCAL_HOSTS app)" "$state" "$(setting "$c" VERSION compose)" "${last%.dump.enc}"
+  done
+  echo
+  free -m | awk '/^Mem/ {printf "Memory: %d of %d MB in use\n", $2 - $7, $2}'
+  df -h --output=used,size,pcent / | awk 'NR == 2 {printf "Disk: %s of %s used (%s)\n", $1, $2, $3}'
+}
+
+address() {
+  [[ $# -ge 2 ]] || fail "Usage: hirelocal address <name> <address> [more addresses]"
+  need "$1"
+  local c=$1 host; shift
+  for host in "$@"; do check_address "$c" "$host"; done
+  change "$c" HIRELOCAL_HOSTS app "$(IFS=,; echo "$*")"
+  start "$c" || fail "$c did not restart."
+  publish "$c" "$@"
+  echo "$c now answers at: $*"
+}
+
+allow_imports() {
+  need "${1:-}"
+  ! is_demo "$1" || fail "The demo only accepts invented data."
+  confirm "$1" "Continue only if this company's Apna or WorkIndia contract allows exporting and storing applications, and the retention period is agreed."
+  change "$1" ALLOW_AUTHORIZED_EXPORTS app 1
+  start "$1" || fail "$1 did not restart."
+  echo "Done. An administrator still has to confirm each source under Integrations, Configure."
+}
+
+backup() {
+  need "${1:-}"
+  local file; file=$BACKUPS/$1/$(date -u +%Y%m%d-%H%M%S).dump.enc
+  mkdir -p "$BACKUPS/$1"
+  # Sessions and import previews are temporary, so they never enter a backup.
+  compose "$1" exec -T db pg_dump -U hirelocal -Fc --exclude-table-data=django_session \
+    --exclude-table-data=shared_state hirelocal </dev/null | seal > "$file.part"
+  # Read the whole copy back before calling it a backup.
+  unseal < "$file.part" | compose "$1" exec -T db pg_restore --file=/dev/null
+  mv "$file.part" "$file"
+  echo "$file"
+}
+
+load() { # load <name> <file>: replace the data, keeping the old copy beside it
+  local c=$1 stamp erased; stamp=$(date -u +%Y%m%d%H%M%S)
+  compose "$c" up -d --wait --quiet-pull db >/dev/null 2>&1
+  sql "$c" -d postgres -c "CREATE DATABASE restored_$stamp"
+  if ! unseal < "$2" | compose "$c" exec -T db pg_restore -U hirelocal -d "restored_$stamp" --exit-on-error --no-owner; then
+    sql "$c" -d postgres -c "DROP DATABASE restored_$stamp"
+    fail "This copy could not be read. $c was not changed."
+  fi
+  compose "$c" stop app >/dev/null 2>&1
+  # People erased since the copy was made must not come back.
+  erased=$(sql "$c" -d hirelocal -c "SELECT to_regclass('ats_audit')")
+  [[ -z $erased ]] || erased=$(sql "$c" -d hirelocal -c "SELECT target FROM ats_audit WHERE action = 'Erased application'")
+  sql "$c" -d postgres -c "ALTER DATABASE hirelocal RENAME TO replaced_$stamp"
+  sql "$c" -d postgres -c "ALTER DATABASE restored_$stamp RENAME TO hirelocal"
+  prepare "$c"
+  manage "$c" housekeeping --erased <<< "$erased"
+  start "$c" || fail "$c did not start."
+}
+
+restore() {
+  need "${1:-}"
+  [[ -r ${2:-} ]] || fail "Usage: hirelocal restore <name> <file>. Copies are in $BACKUPS/$1"
+  confirm "$1" "This takes $1 back to $(basename "$2" .dump.enc) UTC. Later changes stay in a separate copy for $KEEP_DAYS days."
+  load "$1" "$2"
+  echo "$1 is back. Everyone has to sign in again."
+}
+
+recover() {
+  local c version failed= file=$BACKUPS/settings.tar.gz.enc finished=$STATE/recovered
+  if [[ ! -e $finished ]]; then
+    [[ -z $(clients) ]] || fail "This server already has companies. Recover only on an empty one."
+    [[ -r $file ]] || fail "Copy your backups to $BACKUPS and your saved key to $STATE/backup.key first."
+    unseal < "$file" | tar -C "$STATE" -xz || fail "The key does not open these backups."
+    : > "$finished"
+  fi
+  version=$(build)
+  for c in $(clients); do
+    if grep -qx "$c" "$finished"; then continue; fi
+    if "$SELF" _recover "$c" "$version"; then echo "$c" >> "$finished"; else failed+=" $c"; fi
+  done
+  reload
+  list
+  [[ -z $failed ]] || fail "Not recovered:$failed. Solve the problem shown above, then run this again for the rest."
+  rm "$finished"
+}
+
+_recover() {
+  local file
+  change "$1" VERSION compose "$2"
+  if is_demo "$1"; then
+    prepare "$1"; manage "$1" demo --reset; start "$1"
+  else
+    file=$(find "$BACKUPS/$1" -name '*.dump.enc' 2>/dev/null | sort | tail -1) || true
+    [[ -n $file ]] || fail "There is no backup of $1 in $BACKUPS/$1."
+    echo "Restoring $1 from $(basename "$file" .dump.enc) UTC"
+    load "$1" "$file"
+  fi
+}
+
+remove() {
+  need "${1:-}"
+  confirm "$1" "This permanently deletes the data, settings and backups of $1. Take a copy first if the company wants one."
+  discard "$1"
+  rm -rf "${BACKUPS:?}/$1"
+  [[ -z $OFFSITE ]] || rclone purge "$OFFSITE/$1" || echo "Note: delete $OFFSITE/$1 yourself. It could not be removed from here."
+  echo "$1 is gone."
+}
+
+upgrade() {
+  local c version
+  [[ -z ${1:-} ]] || need "$1"
+  echo "Building"
+  version=$(build)
+  docker pull -q postgres:17-alpine >/dev/null
+  docker pull -q caddy:2-alpine >/dev/null
+  for c in ${1:-$(clients)}; do
+    "$SELF" _upgrade "$c" "$version" || fail "Stopped at $c. Companies after it still run their previous version."
+  done
+  init
+  docker image prune -f >/dev/null
+}
+
+_upgrade() {
+  local c=$1 old copy; old=$(setting "$c" VERSION compose)
+  copy=$(backup "$c")
+  change "$c" VERSION compose "$2"
+  if ! prepare "$c"; then
+    change "$c" VERSION compose "$old"
+    fail "The new version did not pass its first checks for $c, which still runs version $old."
+  fi
+  if ! start "$c"; then
+    change "$c" VERSION compose "$old"
+    start "$c" || true
+    fail "The new version did not start for $c, so version $old is back. The copy from before is $copy"
+  fi
+  echo "$c runs version $2"
+}
+
+nightly() {
+  local c failed=
+  for c in $(clients); do "$SELF" _night "$c" || failed+=" $c"; done
+  tar -C "$STATE" --exclude=./backup.key -cz . | seal > "$BACKUPS/settings.part"
+  mv "$BACKUPS/settings.part" "$BACKUPS/settings.tar.gz.enc"
+  if [[ -n $OFFSITE ]]; then rclone copy --exclude '*.part' "$BACKUPS" "$OFFSITE" || failed+=" offsite-copy"; fi
+  [[ -z $failed ]] || fail "Problems with:$failed"
+  # Old copies go only after a night in which every new one succeeded.
+  find "$BACKUPS" -name '*.dump.enc' -mmin +$((KEEP_DAYS * 1440)) -delete
+  [[ -z $OFFSITE ]] || rclone delete --min-age "${KEEP_DAYS}d" --include '*.dump.enc' "$OFFSITE"
+  [[ -z $PING_URL ]] || curl -fsS -m 20 --retry 3 "$PING_URL" >/dev/null
+  echo "All companies are up to date."
+}
+
+_night() {
+  local old
+  if is_demo "$1"; then manage "$1" demo --reset; return; fi
+  manage "$1" housekeeping
+  backup "$1"
+  for old in $(sql "$1" -d postgres -c "SELECT datname FROM pg_database WHERE datname ~ '^replaced_[0-9]{14}$' AND to_timestamp(substr(datname, 10), 'YYYYMMDDHH24MISS') < now() - interval '$KEEP_DAYS days'"); do
+    sql "$1" -d postgres -c "DROP DATABASE $old"
+  done
+}
+
+command=${1:-help}
+[[ $# == 0 ]] || shift
+[[ $command == *help || $command == -h || $EUID == 0 ]] || fail "Run this with sudo."
+case $command in
+  help | -h | --help) usage ;;
+  init | add | demo | list | address | backup | restore | recover | remove | upgrade | nightly | _upgrade | _night | _recover) "$command" "$@" ;;
+  allow-imports) allow_imports "$@" ;;
+  password-link) need "${1:-}"; manage "$1" password_link "${2:-}" ;;
+  run) need "${1:-}"; manage "$@" ;;
+  logs) need "${1:-}"; compose "$1" logs --tail 100 --follow app ;;
+  *) usage; exit 2 ;;
+esac

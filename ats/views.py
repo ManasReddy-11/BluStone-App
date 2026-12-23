@@ -3,9 +3,11 @@ from django.contrib.auth.decorators import user_passes_test
 from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse, Http404
-from django.db import transaction
+from django.db import connection, transaction
 from django.core.exceptions import ValidationError
-from django.db.models import Q
+from django.core.paginator import Paginator
+from django.contrib.auth.models import User
+from django.db.models import Count, Q
 from django import forms as f
 from .models import Application, Audit, Campaign, Office, Job, STAGES, SOURCES, timezone
 from .forms import Apply, Opening, Settings, Outreach, duplicates
@@ -27,14 +29,21 @@ def page(r, t, **kw):
     return render(r, t + ".html", kw)
 
 
+def healthz(r):
+    """For the hosting kit and uptime checks. Reports only that the database answers."""
+    with connection.cursor() as c:
+        c.execute("SELECT 1")
+    return HttpResponse("ok", content_type="text/plain")
+
+
 def entry(r):
     if r.GET.get("lang") in ("en", "hi", "kn"):
         return home(r)
     if r.user.is_staff:
         return redirect("/hr/")
-    from django.contrib.auth.forms import AuthenticationForm
+    from .team import SignIn
 
-    return page(r, "login", form=AuthenticationForm())
+    return page(r, "login", form=SignIn())
 
 
 def home(r):
@@ -123,9 +132,44 @@ def portal(r):
     return page(r, "portal", a=a, slots=available())
 
 
+def setup_steps(office):
+    """What a new company still has to do. Empty once candidates are arriving."""
+    if office and office.demo:
+        return []
+    steps = [
+        (
+            "Add and approve your workplace details",
+            "/hr/settings/",
+            bool(office and office.approved),
+        ),
+        (
+            "Publish your first job",
+            "/hr/jobs/",
+            Job.objects.filter(state="Published").exists(),
+        ),
+        (
+            "Add your HR team",
+            "/hr/team/",
+            User.objects.filter(is_staff=True).count() > 1,
+        ),
+        (
+            "Share the job link or import candidates",
+            "/hr/campaigns/",
+            Application.objects.exists(),
+        ),
+    ]
+    required = [steps[0], steps[1], steps[3]]
+    return [] if all(done for _, _, done in required) else steps
+
+
 @staff
 def dashboard(r):
-    rows = Application.objects.select_related("job", "slot").order_by("-created")
+    # Long text is never shown in lists, so it stays in the database.
+    rows = (
+        Application.objects.select_related("job", "slot")
+        .defer("resume", "assessment", "review", "events", "answer")
+        .order_by("-created", "id")
+    )
     active = (
         rows.exclude(stage__in=["Closed", "Hired"])
         .exclude(interest="Not interested")
@@ -145,7 +189,14 @@ def dashboard(r):
             active.filter(stage="Interview scheduled", slot=None),
         ),
     ]
+    from . import records
+
+    office = Office.objects.first()
     selected = r.GET.get("queue")
+    due = records.overdue(rows, office) if office and r.user.is_superuser else None
+    overdue = due.count() if due is not None else 0
+    if due is not None and selected == "due":
+        rows = due
     for slug, label, subset in queues:
         if slug == selected:
             rows = subset
@@ -162,6 +213,12 @@ def dashboard(r):
             except (ValueError, f.ValidationError):
                 return HttpResponse(status=400)
     if r.method == "POST" and r.user.is_superuser:
+        if "erase" in r.POST:
+            if due is None or selected != "due":
+                return HttpResponse(status=400)
+            return records.erase(r, rows)
+        if "full" in r.POST:
+            return records.download(r, rows)
         res = HttpResponse(
             content_type="text/csv",
             headers={"Content-Disposition": "attachment; filename=pipeline.csv"},
@@ -170,7 +227,7 @@ def dashboard(r):
 
         w = csv.writer(res)
         w.writerow(["Application", "Job", "Source", "Stage", "Date"])
-        for a in rows:
+        for a in rows.iterator():
             w.writerow(
                 [
                     safe_cell(x)
@@ -179,17 +236,38 @@ def dashboard(r):
             )
         log(r, "Exported pipeline")
         return res
-    rows = list(rows)
+    counts = dict(rows.order_by().values_list("stage").annotate(Count("pk")))
     return page(
         r,
         "dashboard",
-        rows=rows,
+        rows=Paginator(rows, 50).get_page(r.GET.get("page")),
         sources=SOURCES,
         totals=totals,
-        jobs=Job.objects.all(),
-        groups=[(s, [a for a in rows if a.stage == s]) for s in STAGES],
+        jobs=Job.objects.order_by("title"),
+        groups=[
+            (s, counts.get(s, 0), rows.filter(stage=s)[:8] if s in counts else [])
+            for s in STAGES
+        ],
         stages=STAGES,
+        steps=setup_steps(office) if r.user.is_superuser else [],
+        overdue=overdue,
+        limit=office and office.retention_days,
     )
+
+
+def claims(a):
+    """What the candidate has told us, without the blanks."""
+    pairs = [
+        ("Experience", a.experience),
+        ("Skills", a.skills),
+        ("Qualification", a.qualification),
+        ("Languages", a.languages),
+        ("Notice period", a.notice),
+        ("Salary expectations", a.expectations),
+        ("Interview availability", a.availability),
+        (a.job.question or "Application answer", a.answer),
+    ]
+    return [(k, v) for k, v in pairs if v]
 
 
 @staff
@@ -237,6 +315,7 @@ def profile(r, id):
         r,
         "profile",
         checklist=checklist(a),
+        claims=claims(a),
         evidence=evidence_summary(a.assessment),
         checks=CHECKS,
         a=a,

@@ -11,12 +11,12 @@
 <a href="/hr/imports/{{batch.pk}}/errors/">Download {{errors|length}} errors as CSV</a>{% endif %}
 {% for file,line,pairs in detected %}<details><summary>File {{file}} · Header on row {{line}} · {{pairs|length}} fields matched</summary>
 {% for label,column in pairs %}<p>{{label}} ← {{column}}</p>{% endfor %}</details>{% endfor %}
-{% if rows %}<p>{{new_count}} to add · {{batch.skipped}} repeated · {{batch.warnings}} possible duplicates</p>
-<div class=scroll style="max-height:420px"><table><tr><th>File / row</th><th>Candidate</th><th>Match</th><th>Applied / expires</th><th>Platform claims · unverified</th></tr>
-{% for file,n,a,status in rows %}<tr><td>{{file}} / {{n}}</td><td>{{a.name}}<br><small>{{a.email}} {{a.phone}}</small></td><td>{{status}}</td><td>{{a.applied}}<br>{{a.expires_on}}</td><td>{{a.locality}} {{a.qualification}} {{a.experience}} {{a.skills}}<br>{{a.languages}} {{a.expectations}} {{a.notice}} {{a.availability}}<br>Interest · {{a.interest}}<br><small>Candidate ID {{a.external_id|default:"—"}} · Job ID {{a.external_job_id|default:"—"}}</small></td></tr>{% endfor %}</table></div>{% endif %}
+{% if rows %}<p>{{new_count}} to add · {{batch.skipped}} repeated · {{batch.warnings}} possible duplicate{{batch.warnings|pluralize}}</p>
+<div class=scroll style="max-height:420px"><table class=fit><tr><th>File / row</th><th>Candidate</th><th>Match</th><th>Applied / expires</th><th>Platform claims · unverified</th></tr>
+{% for file,n,a,status in rows %}<tr><td>{{file}} / {{n}}</td><td>{{a.name}}<br><small>{{a.email}} {{a.phone}}</small></td><td>{{status}}</td><td class=keep>{{a.applied|date:"d M Y"}}<br>{{a.expires_on|date:"d M Y"}}</td><td>{% if a.experience %}{{a.experience}}<br>{% endif %}{% if a.qualification %}{{a.qualification}}<br>{% endif %}{% if a.skills %}{{a.skills}}<br>{% endif %}{% if a.languages %}{{a.languages}}<br>{% endif %}{% if a.locality %}{{a.locality}}<br>{% endif %}{% if a.expectations %}Salary · {{a.expectations}}<br>{% endif %}{% if a.notice %}Notice · {{a.notice}}<br>{% endif %}{% if a.availability %}Available · {{a.availability}}<br>{% endif %}Interest · {{a.interest}}{% if a.external_id %}<br><small>Candidate ID {{a.external_id}}</small>{% endif %}{% if a.external_job_id %}<br><small>Job ID {{a.external_job_id}}</small>{% endif %}</td></tr>{% endfor %}</table></div>{% endif %}
 {% if ticket %}<form method=post>{% csrf_token %}
 <p><label><input type=checkbox name=authorized required> {% if synthetic %}I confirm all rows are synthetic.{% else %}I verified the applicable terms, export permissions and retention for these applicants.{% endif %} Keep possible matches separate.</label></p>
-<button name=commit value="{{ticket}}">{% if new_count %}Import {{new_count}} applications{% else %}Confirm skip{% endif %}</button> <small>Preview valid for five minutes</small></form>{% endif %}</article><br>
+<button name=commit value="{{ticket}}">{% if new_count %}Import {{new_count}} application{{new_count|pluralize}}{% else %}Confirm skip{% endif %}</button> <small>Preview valid for five minutes</small></form>{% endif %}</article><br>
 {% endif %}
 <div class=cols id=upload><article><h2>Select exports</h2>
 <form method=post enctype="multipart/form-data">{% csrf_token %}<input type=hidden name=source value="{{source}}">

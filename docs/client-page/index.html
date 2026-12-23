@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How HireLocal works</title>
+<meta name="claude:search" content="A client guide to HireLocal, a hiring workspace for real estate sales and marketing teams. It follows one invented applicant from application to joining with real screens, then explains the steps to go live, what a company has to prepare, how its data is kept and what the product does not do. It opens with a navy floor plan whose rooms are the hiring steps. Also known as a product walkthrough or onboarding guide.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500..800&family=Hind:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#142c48;--soft:#4d6279;--line:#cddae4;--tint:#dbf5ee;--teal:#00756e;--on:#fff;--night:#102c49;--mint:#70d4c3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f253d;--ink:#e7eff6;--soft:#adbfcf;--line:#31506d;--tint:#14414f;--teal:#70d4c3;--on:#0b2238;--night:#0a1b2e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f253d;--ink:#e7eff6;--soft:#adbfcf;--line:#31506d;--tint:#14414f;--teal:#70d4c3;--on:#0b2238;--night:#0a1b2e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Hind,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.name,.brand{font-family:"Anek Latin",Hind,"Segoe UI",sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(33px,4.6vw,52px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(29px,3.6vw,42px);font-weight:700;letter-spacing:-.015em}
+h3{font-size:clamp(22px,2.2vw,27px);font-weight:700}
+p{margin:12px 0 0;max-width:66ch}
+a{color:var(--teal)}
+img{display:block;width:100%;height:auto}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.band{padding:clamp(44px,6vw,84px) max(5vw,16px)}
+.band>*{max-width:1240px;margin-inline:auto}
+.night{background-color:var(--night);color:#fff;background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);background-size:26px 26px}
+.night a{color:inherit}
+
+/* Header */
+.top{padding-top:18px;padding-bottom:clamp(30px,4vw,56px)}
+header{display:flex;gap:12px 28px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center;font-size:24px;font-weight:700;margin-right:auto}
+.brand svg{width:22px;height:22px}
+nav{display:flex;gap:4px 22px;overflow-x:auto}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;font-size:16px;text-decoration:none}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.lead{display:grid;gap:12px 48px;margin-block:clamp(20px,3vw,40px) clamp(22px,2.6vw,34px)}
+.lead p{margin:0;color:#d3e0ea}
+
+/* The floor plan */
+.plan{--w:4px;list-style:none;margin:0 auto;padding:0;display:grid;border:6px solid #e9f3f5;color:#fff}
+.plan li{position:relative;border:0 solid #e9f3f5}
+.plan .you{background:var(--mint);color:#0b2238}
+.plan a{display:block;height:100%;padding:12px 14px 16px;text-decoration:none;font-size:15px;line-height:1.35}
+.plan a:hover .name{text-decoration:underline;text-underline-offset:3px}
+.plan small{font-size:13.5px;opacity:.86}
+.plan .name{display:block;font-size:clamp(18px,1.9vw,23px);font-weight:700;margin:1px 0 4px}
+.plan svg{display:none;position:absolute;right:14px;bottom:12px;width:86px;height:56px;fill:none;stroke:currentColor;stroke-width:1.6;opacity:.6}
+.plan li::before,.plan i{content:"";position:absolute;background:var(--night)}
+.plan em{position:absolute;font-style:normal;font-size:15px;line-height:1.25;color:#d3e0ea}
+.plan em::before,.plan em::after,.plan b::before,.plan b::after{content:"";position:absolute}
+.plan b{position:absolute;color:#fff}
+.plan .you b{color:#0b2238}
+.plan .you i{background:var(--mint)}
+.ends{display:flex;justify-content:space-between;gap:24px;font-size:15px;line-height:1.35;color:#d3e0ea;max-width:none;margin-top:10px}
+.ends span:last-child{text-align:right;max-width:34ch}
+.key{color:#d3e0ea;font-size:16px;max-width:none}
+@media(min-width:700px){
+.plan{grid-template:minmax(150px,auto) 74px minmax(150px,auto)/repeat(4,minmax(0,1fr))}
+.plan li:nth-child(1){grid-area:3/1}.plan li:nth-child(2){grid-area:1/1}.plan li:nth-child(3){grid-area:1/2}.plan li:nth-child(4){grid-area:3/2}
+.plan li:nth-child(5){grid-area:3/3}.plan li:nth-child(6){grid-area:1/3}.plan li:nth-child(7){grid-area:1/4}.plan li:nth-child(8){grid-area:3/4}
+.plan .hr{border-bottom-width:var(--w)}.plan .you{border-top-width:var(--w)}
+.plan li:nth-child(n+3){border-left-width:var(--w)}
+/* Openings to the corridor, with a door that swings inside it */
+.plan li::before{left:20px;width:34px;height:var(--w);bottom:calc(-1*var(--w))}
+.plan .you::before{bottom:auto;top:calc(-1*var(--w))}
+.plan .you::after{content:"";position:absolute;left:20px;bottom:calc(100% + var(--w));width:34px;height:34px;border:solid #e9f3f5;border-width:1.5px 1.5px 0 3px;border-top-right-radius:34px;opacity:.75}
+/* Arrows across the corridor */
+.plan em{left:0;right:6px;height:74px;display:flex;align-items:center;padding-left:68px}
+.plan .hr em{top:calc(100% + var(--w))}.plan .you em{bottom:calc(100% + var(--w))}
+.plan em::before{left:36px;top:3px;bottom:3px;width:2.5px;background:#fff}
+.plan em::after{left:31px;width:12px;height:12px;border:solid #fff;border-width:2.5px 0 0 2.5px;transform:rotate(45deg);top:3px}
+.plan .you em::after{top:auto;bottom:3px;transform:rotate(225deg)}
+/* Openings between two rooms */
+.plan i{left:calc(-1*var(--w));width:var(--w);height:34px;bottom:14px}
+.plan b{left:-24px;width:40px;height:34px;bottom:14px}
+.plan b::before{left:0;right:1px;top:16px;height:2.5px;background:currentColor}
+.plan b::after{right:1px;top:11.5px;width:11px;height:11px;border:solid;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+.plan li:nth-child(odd) a{padding-bottom:52px}
+.plan i.gate{left:20px;width:34px;height:6px;bottom:-6px;background:var(--night)}
+.plan li:last-child i.gate{left:auto;right:20px}
+}
+@media(min-width:1080px){.plan svg{display:block}.plan li:nth-child(even):not(:last-child) svg{right:38px}.lead{grid-template-columns:1.25fr 1fr;align-items:end}}
+@media(max-width:699px){
+.plan{grid-template:repeat(4,auto)/minmax(0,1fr) 34px minmax(0,1fr)}
+.plan li:nth-child(1){grid-area:1/1}.plan li:nth-child(2){grid-area:1/3}.plan li:nth-child(3){grid-area:2/3}.plan li:nth-child(4){grid-area:2/1}
+.plan li:nth-child(5){grid-area:3/1}.plan li:nth-child(6){grid-area:3/3}.plan li:nth-child(7){grid-area:4/3}.plan li:nth-child(8){grid-area:4/1}
+.plan .hr{border-left-width:var(--w)}.plan .you{border-right-width:var(--w)}
+.plan li:nth-child(n+3){border-top-width:var(--w)}
+.plan a{padding:10px 10px 34px}
+.plan li::before{width:var(--w);height:28px;top:14px;left:calc(-1*var(--w))}
+.plan .you::before{left:auto;right:calc(-1*var(--w))}
+.plan em{width:34px;height:28px;top:14px;font-size:0}
+.plan .hr em{right:calc(100% + var(--w))}.plan .you em{left:calc(100% + var(--w))}
+.plan em::before{left:3px;right:3px;top:13px;height:2.5px;background:#fff}
+.plan em::after{width:11px;height:11px;top:8.5px;border:solid #fff;border-width:2.5px 2.5px 0 0;transform:rotate(45deg);right:3px}
+.plan .you em::after{right:auto;left:3px;transform:rotate(225deg)}
+.plan i{top:calc(-1*var(--w));height:var(--w);width:32px;right:16px}
+.plan b{top:-18px;height:32px;width:32px;right:16px}
+.plan b::before{top:0;bottom:1px;left:15px;width:2.5px;background:currentColor}
+.plan b::after{bottom:1px;left:10.5px;width:11px;height:11px;border:solid;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.plan i.gate{top:-6px;height:6px;background:var(--night)}
+.plan li:last-child i.gate{top:auto;bottom:-6px}
+.ends span:first-child{display:none}.ends span:last-child{text-align:left;max-width:none}
+}
+
+/* One application */
+.scene{display:grid;gap:24px clamp(24px,3vw,44px);padding-top:clamp(40px,5vw,68px);align-items:start;scroll-margin-top:0}
+figure{margin:0}
+figcaption{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+figcaption::before{content:"";flex:none;width:15px;height:15px;border:2px solid var(--ink)}
+.phone figcaption::before{background:var(--mint)}
+.phone div{border:9px solid #0b2238;border-radius:30px;overflow:hidden;background:#f3f6fa;max-width:290px;box-shadow:0 0 0 1px var(--line)}
+.desk div{border:1px solid var(--line);border-radius:12px;overflow:auto hidden;background:#fff}
+.scene p+figure,.scene h3+p{margin-top:14px}.scene p+figure{margin-top:24px}
+@media(min-width:1000px){
+.scene{grid-template-columns:minmax(0,1.12fr) minmax(0,2fr)}
+.duo{grid-template-columns:minmax(0,1fr) 250px minmax(0,1.45fr)}
+.form{grid-template-columns:minmax(0,1.3fr) 290px minmax(0,350px)}
+.full{grid-template-columns:none}.full>:first-child{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,2fr);gap:44px}.full p{margin:0}
+}
+@media(min-width:640px) and (max-width:999px){.duo,.sides{grid-template-columns:minmax(0,250px) minmax(0,1fr)}.duo>:first-child,.sides>h3{grid-column:1/-1}}
+@media(max-width:599px){.phone div{max-width:270px}.big div img{width:var(--w,700px);max-width:none}}
+.note{color:var(--soft);font-size:16px}
+
+/* Getting started */
+.tint{background:var(--tint)}
+table{border-collapse:collapse;width:100%;margin-top:28px;font-size:16px;line-height:1.45}
+th{text-align:left;font-weight:600}
+thead th{padding:0 18px 10px 0;border-bottom:3px solid var(--ink)}
+tbody th{font:700 21px/1.2 "Anek Latin",Hind,sans-serif;white-space:nowrap}
+tbody td,tbody th{padding:15px 24px 15px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 24%,transparent);vertical-align:top}
+.prep{display:grid;gap:24px 56px;align-items:start}
+@media(min-width:900px){.prep{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}}
+pre{margin:0;padding:clamp(18px,2.4vw,30px);font:inherit;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere;border:2px solid var(--ink);line-height:1.6}
+button{font:600 17px/1 Hind,"Segoe UI",sans-serif;min-height:48px;padding:0 22px;margin-top:20px;border:0;border-radius:9px;background:var(--teal);color:var(--on);cursor:pointer}
+button:hover{filter:brightness(.92)}
+[role=status]{display:block;min-height:26px;margin-top:8px;font-size:16px}
+
+/* Your data */
+.data{display:grid;gap:34px 64px;align-items:center;margin-top:30px}
+.data svg{width:100%;max-width:500px;height:auto;display:block;margin-inline:auto}
+.data figcaption{display:block;font-weight:400;color:#d3e0ea;margin:14px auto 0;max-width:500px}
+.data figcaption::before{display:none}
+dl{margin:0;display:grid;gap:20px 40px}
+dt{font:700 21px/1.2 "Anek Latin",Hind,sans-serif}
+dd{margin:4px 0 0}
+.data dd{color:#d3e0ea}
+@media(min-width:900px){.data{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}
+@media(min-width:620px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1000px){.asks{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 44px}}
+.not{margin:26px 0 0;padding:0;list-style:none;display:grid;gap:0 56px}
+.not li{padding:15px 0;border-top:1px solid var(--line)}
+.not strong{font-weight:600}
+@media(min-width:800px){.not{grid-template-columns:repeat(2,minmax(0,1fr))}}
+footer{padding:22px max(5vw,16px);color:var(--soft);font-size:15px}
+footer p{max-width:1240px;margin:0 auto}
+@media(max-width:699px){
+thead{display:none}table,tbody{display:block}
+tr{display:grid;padding:16px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 24%,transparent)}
+tbody th{padding:0 0 4px;border:0}
+tbody td{padding:4px 0;border:0;display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px}
+tbody td::before{content:attr(data-l);font-weight:600}
+}
+</style>
+</head>
+<body>
+
+<div class="band night top">
+<header>
+<span class="brand"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 2h18L2 20z" fill="#70d4c3"/><path d="M2 2h18v18H2z" fill="none" stroke="#70d4c3" stroke-width="2.4"/></svg>HireLocal</span>
+<nav aria-label="On this page"><a href="#one">One application</a><a href="#start">Getting started</a><a href="#data">Your data</a><a href="#limits">Limits</a><a href="#asks">Questions</a></nav>
+</header>
+<div class="lead">
+<h1>Every applicant in one place, from first call to day 90</h1>
+<p>HireLocal is a hiring workspace for real estate companies that recruit sales and marketing staff. The plan shows the way from application to joining. Your recruiters make every decision and send every message themselves.</p>
+</div>
+<ol class="plan">
+<li class="you"><i class="gate"></i><a href="#arrive"><small>Applicant</small><span class="name">Apply</span>On your careers page or a job board</a><svg viewBox="0 0 86 56" aria-hidden="true"><rect x="52" y="6" width="26" height="44" rx="5"/><path d="M60 11h10M57 18h16M57 25h16M57 32h10M57 41h16"/></svg></li>
+<li class="hr"><em>Application arrives</em><a href="#list"><small>Your team</small><span class="name">One list</span>Every application, whatever its source</a><svg viewBox="0 0 86 56" aria-hidden="true"><path d="M4 8h78v18H4zM17 8v18M30 8v18M43 8v18M56 8v18M69 8v18"/><path d="M34 40a9 9 0 0 1 18 0v10H34z"/></svg></li>
+<li class="hr"><i></i><b></b><a href="#call"><small>Your team</small><span class="name">First call</span>From your own phone, with the result noted</a><svg viewBox="0 0 86 56" aria-hidden="true"><path d="M20 6h62v22H20zM60 11h15v12H60zM28 12h20M28 17h14"/><path d="M42 38a9 9 0 0 1 18 0v11H42z"/></svg></li>
+<li class="you"><em>You send a private link</em><a href="#call"><small>Applicant</small><span class="name">Missing details</span>Up to three short questions</a><svg viewBox="0 0 86 56" aria-hidden="true"><circle cx="56" cy="28" r="14"/><path d="M30 21v14h-8V21zM82 21v14"/><path d="M50 26h12M50 31h8"/></svg></li>
+<li class="you"><i></i><b></b><a href="#practice"><small>Applicant</small><span class="name">Practice customer</span>Replies to an invented buyer</a><svg viewBox="0 0 86 56" aria-hidden="true"><path d="M28 4h54v14H28zM28 18v-9h-6v15h6M82 18v6M46 4v14M64 4v14"/><rect x="38" y="30" width="34" height="18" rx="3"/></svg></li>
+<li class="hr"><em>Answers come back</em><a href="#practice"><small>Your team</small><span class="name">Your decision</span>You read every word. Nobody is scored</a><svg viewBox="0 0 86 56" aria-hidden="true"><rect x="22" y="17" width="54" height="22" rx="11"/><path d="M34 4h10v8H34zM54 4h10v8H54zM34 44h10v8H34zM54 44h10v8H54z"/></svg></li>
+<li class="hr"><i></i><b></b><a href="#interview"><small>Your team</small><span class="name">Interview times</span>Offered at the office or by video</a><svg viewBox="0 0 86 56" aria-hidden="true"><path d="M30 6h50v44H30zM30 17h50M42 17v33M55 17v33M67 17v33M30 28h50M30 39h50"/><path d="M56 29h10v9H56z" fill="currentColor"/></svg></li>
+<li class="you"><i class="gate"></i><em>You send a private link</em><a href="#interview"><small>Applicant</small><span class="name">Pick a time</span>Books on the phone, adds it to the calendar</a><svg viewBox="0 0 86 56" aria-hidden="true"><path d="M34 16h26v24H34zM14 21h12v14H14zM68 21h12v14H68z"/></svg></li>
+</ol>
+<p class="ends"><span>↑ The applicant starts here</span><span>↓ Joined. You note who is still there after 30, 60 and 90 days</span></p>
+</div>
+
+<main>
+<div class="band" id="one">
+<div>
+<h2>Follow one application</h2>
+<p>Asha K wants to sell new homes. Asha, the company and all figures are invented. The screens are real and come from the demo that you can try yourself.</p>
+</div>
+
+<section class="scene sides" id="arrive">
+<div><h3>Applications arrive from two sides</h3>
+<p>People apply on your careers page from a phone. They need no account, only a name and an email or phone number.</p>
+<figure class="phone"><figcaption>On the applicant’s phone</figcaption><div><img src="img/job.webp" width="780" height="1320" alt="A job page for a Real Estate Sales Executive in Yelahanka, Bengaluru, with the work, a salary of ₹22,000 to ₹30,000 a month, hours and the start of a short application form."></div></figure></div>
+<div><p>Applications from Apna or WorkIndia come in as the file you download there. You see a preview before anything is saved. People who may already be on your list are marked, and you decide if it is the same person.</p>
+<figure class="desk big"><figcaption>On your screen</figcaption><div tabindex="0"><img src="img/import.webp" width="1859" height="1080" alt="Preview of a job board file with four applications to add. Prakash U is new. Suresh B is marked as a possible duplicate. Each row shows experience, skills, languages and notice period as unverified claims."></div></figure></div>
+</section>
+
+<section class="scene" id="list">
+<div><h3>One list shows who is waiting for you</h3>
+<p>The boxes at the top count the people who need something: a first call, someone to read their exercise, or an interview time. Open a box and work through it.</p>
+<p>Asha applied through Apna and nobody has called yet.</p></div>
+<figure class="desk big"><figcaption>On your screen</figcaption><div tabindex="0"><img src="img/list.webp" width="1960" height="1723" alt="The applications list. Four boxes show 6 awaiting contact, 18 interested, 2 exercises to review and 1 awaiting booking. Below are filters and a table with name, role, source, contact, stage and date. Asha K is first and not contacted."></div></figure>
+</section>
+
+<section class="scene duo form" id="call">
+<div><h3>You call, then ask only for what is missing</h3>
+<p>Your recruiter calls Asha as usual and notes the result.</p>
+<p>Two details are still open: when Asha can come and how much notice the current job needs. HireLocal makes a private link for exactly these questions. Your recruiter sends it by WhatsApp or email.</p>
+<p>Asha chooses English, <span lang="kn">ಕನ್ನಡ</span> or <span lang="hi">हिन्दी</span>, can skip a question and can stop at any time.</p>
+<p class="note">Each link works once and expires after 48 hours. Your recruiter can make a new one.</p></div>
+<figure class="phone"><figcaption>On Asha’s phone</figcaption><div><img src="img/checkin-start.webp" width="780" height="1400" alt="Quick check-in page. It explains that HR already has the application and that the questions are optional, asks for agreement, and offers English, Kannada, Hindi and a stop button."></div></figure>
+<figure class="desk"><figcaption>On your screen</figcaption><div><img src="img/call.webp" width="736" height="1190" alt="Contact form filled in after a call: contacted, interested, by phone, with the note: wants to move from rentals to new homes, asked about weekly off."></div></figure>
+</section>
+
+<section class="scene duo form" id="practice">
+<div><h3>Asha talks to a practice customer. You read the answers</h3>
+<p>An invented buyer asks about a 2BHK flat, and Asha writes three replies. For marketing jobs the exercise is one short task, such as a two-line ad. You choose from seven situations for each.</p>
+<p>Your team reads the replies word for word and records its own view. HireLocal gives no score, ranks nobody and rejects nobody.</p></div>
+<figure class="phone"><figcaption>On Asha’s phone</figcaption><div><img src="img/practice-3.webp" width="780" height="1733" alt="The practical exercise. The buyer needs a 2BHK near Yelahanka and asks about the daily commute. Asha has answered twice and is writing how to close the conversation respectfully."></div></figure>
+<figure class="desk"><figcaption>On your screen</figcaption><div><img src="img/replies.webp" width="736" height="1488" alt="The same three replies as HR sees them, quoted word for word with the time of each."></div></figure>
+</section>
+
+<section class="scene duo" id="interview">
+<div><h3>Asha books the interview</h3>
+<p>You enter the times you can offer, at the office or by video, and send one more link. Asha picks a time and can add it to the phone’s calendar. Two people cannot book the same time.</p>
+<p>If plans change, you cancel the booking. The time is free again, and you send a new link.</p></div>
+<figure class="phone"><figcaption>On Asha’s phone</figcaption><div><img src="img/book.webp" width="780" height="1200" alt="Booking page with a list of available interview times. A video call on 26 December 2026 at 11:00 is selected."></div></figure>
+<figure class="desk big" style="--w:470px"><figcaption>On your screen</figcaption><div tabindex="0"><img src="img/calendar.webp" width="1156" height="893" alt="Upcoming interviews. Four times are booked, the last by Asha K for a video call on 26 December 2026 at 11:00. One time is still open for booking."></div></figure>
+</section>
+
+<section class="scene full" id="stay">
+<div><h3>You see which source brings people who stay</h3>
+<p>Record who came, who joined and who is still there after 30, 60 and 90 days. Enter what each job board costs you. The report then compares the sources by hires and by cost, so you can decide where to spend next month.</p></div>
+<figure class="desk big" style="--w:900px"><figcaption>On your screen</figcaption><div tabindex="0"><img src="img/reports.webp" width="2264" height="562" alt="Source comparison. Apna: 12 received, 10 contacted, 1 hired and still there after 90 days, ₹9,000 per hire. WorkIndia: 9 received, 6 contacted, 1 hired and still there after 90 days, ₹6,000 per hire. Direct: 4 received, no hire yet."></div></figure>
+</section>
+</div>
+
+<div class="band tint" id="start">
+<div>
+<h2>Six steps from the demo to daily use</h2>
+<p>Our part of the set-up is quick. Most of the time goes to your own decisions, so it helps to start early on the privacy notice, the openings and the list of people who get access.</p>
+<table>
+<thead><tr><th>Step</th><th>You</th><th>We</th><th>Done when</th></tr></thead>
+<tbody>
+<tr><th scope="row">See it</th><td data-l="You">Bring your head of HR and one recruiter</td><td data-l="We">Show the demo in about 30 minutes and leave you a sign-in to try it</td><td data-l="Done when">You have named the first team and two or three openings</td></tr>
+<tr><th scope="row">Agree</th><td data-l="You">Fill in the form below</td><td data-l="We">Send the agreement with price, support hours and the limits listed on this page</td><td data-l="Done when">Both sides have signed</td></tr>
+<tr><th scope="row">Set up</th><td data-l="You">Add one DNS record, only if you want your own web address</td><td data-l="We">Prepare your workspace and send your administrator a sign-in link</td><td data-l="Done when">Your administrator has signed in</td></tr>
+<tr><th scope="row">Practise</th><td data-l="You">Recruiters work with invented applicants</td><td data-l="We">Watch one recruiter go through the daily routine and note what was unclear</td><td data-l="Done when">Each recruiter has done it once alone</td></tr>
+<tr><th scope="row">Check</th><td data-l="You">Approve your details, privacy notice and openings</td><td data-l="We">Go through the go-live check with you</td><td data-l="Done when">Every line has a name and a date</td></tr>
+<tr><th scope="row">Start</th><td data-l="You">Publish the openings and share the links</td><td data-l="We">Call you after the first day and the first week</td><td data-l="Done when">HR works from the list every day</td></tr>
+</tbody>
+</table>
+<p>No real applicant is entered before the check is complete. By then your legal adviser has approved the privacy notice, two people are administrators, a native speaker has read the Hindi and Kannada text if you use it, and one test application has gone all the way through on a phone.</p>
+</div>
+</div>
+
+<div class="band" id="form">
+<div class="prep">
+<div>
+<h2>What we need from you</h2>
+<p>Copy the form into an email, fill in what you know and send it to your contact with us. Leave open what you still have to decide.</p>
+<button type="button" id="copy">Copy the form</button>
+<span role="status" id="copied"></span>
+</div>
+<pre id="ask" tabindex="0">HireLocal set-up form
+
+Company name, as applicants should see it:
+HR email shown to applicants:
+Office address, and a map link if you have one:
+WhatsApp number for questions (optional):
+One line about the company (optional):
+Web address, one of ours or your own, such as careers.yourcompany.in:
+
+Administrator, name and work email:
+Second administrator, name and work email:
+Recruiters, name and work email of each. Who may upload files from job boards?
+
+For each opening: title, the work, requirements, salary, incentives, hours and weekly off, training, and one question to ask applicants:
+
+Days until an application is due for a deletion review:
+Your privacy text, or a link to it:
+Who answers people who ask to see, correct or delete their data:
+
+Job boards you use. For each: does your contract allow you to export and store applications, for how many days, and what is the contract reference?</pre>
+</div>
+</div>
+
+<div class="band night" id="data">
+<h2>Your data stays in your own flat</h2>
+<div class="data">
+<figure>
+<svg viewBox="0 0 360 424" role="img" aria-label="People reach one front door over an encrypted connection. Behind it each company has its own flat with its own app and database, and there is no door between the flats. Every night an encrypted copy of each flat goes to a second place." font-family="Hind, 'Segoe UI', sans-serif" font-size="15" fill="#fff" text-anchor="middle">
+<defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l8 4-8 4" fill="none" stroke="#fff" stroke-width="1.8"/></marker></defs>
+<text x="180" y="17">Your recruiters and applicants</text>
+<path d="M180 27v43" stroke="#fff" stroke-width="2" marker-end="url(#tip)"/>
+<text x="191" y="53" text-anchor="start" fill="#d3e0ea" font-size="14">encrypted connection</text>
+<path d="M14 76h332v252H14z" fill="none" stroke="#e9f3f5" stroke-width="5"/>
+<text x="180" y="101" font-weight="600">Front door</text>
+<path d="M14 116h332M180 116v212" stroke="#e9f3f5" stroke-width="4"/>
+<path d="M17 118h161v207H17z" fill="#70d4c3"/>
+<path d="M76 116h40M244 116h40" stroke="#102c49" stroke-width="5"/>
+<path d="M96 108v24" stroke="#0b2238" stroke-width="2"/><path d="M96 108v8" stroke="#fff" stroke-width="2"/><path d="M91 127l5 6 5-6" fill="none" stroke="#0b2238" stroke-width="2"/>
+<path d="M264 108v24" stroke="#fff" stroke-width="2" marker-end="url(#tip)"/>
+<g fill="#0b2238"><text x="97" y="158" font-weight="600" font-size="16">Your company</text><text x="97" y="203">App</text><text x="97" y="283">Database</text></g>
+<g fill="none" stroke="#0b2238" stroke-width="2"><rect x="42" y="180" width="110" height="36" rx="5"/><path d="M42 254v34c0 11 110 11 110 0v-34M42 254c0 11 110 11 110 0s-110-11-110 0M97 216v29"/></g>
+<g><text x="263" y="158" font-weight="600" font-size="16">Another company</text><text x="263" y="203">App</text><text x="263" y="283">Database</text></g>
+<g fill="none" stroke="#fff" stroke-width="2"><rect x="208" y="180" width="110" height="36" rx="5"/><path d="M208 254v34c0 11 110 11 110 0v-34M208 254c0 11 110 11 110 0s-110-11-110 0M263 216v29"/></g>
+<path d="M97 331v43" stroke="#fff" stroke-width="2" marker-end="url(#tip)"/><path d="M263 331v43" stroke="#fff" stroke-width="2" marker-end="url(#tip)"/>
+<text x="180" y="356" fill="#d3e0ea" font-size="14">encrypted copy</text><text x="180" y="373" fill="#d3e0ea" font-size="14">every night</text>
+<path d="M50 380h260v36H50z" fill="none" stroke="#e9f3f5" stroke-width="3"/>
+<text x="180" y="404" font-weight="600">Copies in a second place</text>
+</svg>
+<figcaption>Several companies share the building, and none of them can enter another’s flat.</figcaption>
+</figure>
+<dl>
+<div><dt>Only your company</dt><dd>Your applications have their own database, passwords and copies. Another company’s HireLocal cannot reach them.</dd></div>
+<div><dt>Who can sign in</dt><dd>Only people your administrator adds. When someone leaves, the administrator disables the account and that person is signed out at once.</dd></div>
+<div><dt>Nightly copies</dt><dd>We keep them for seven days, in two places that the agreement names, and check every night that they open. If the server is lost, up to one day of work can be lost with it.</dd></div>
+<div><dt>Deletion</dt><dd>You decide after how many days applications are due. HireLocal lists them, and your administrator erases them.</dd></div>
+<div><dt>Applicants’ requests</dt><dd>In the private area, an applicant can ask to see, correct or delete the data, or withdraw. The request shows up in your list.</dd></div>
+<div><dt>If you leave</dt><dd>Your administrator downloads every application as one spreadsheet. Then we delete your workspace and its copies.</dd></div>
+</dl>
+</div>
+</div>
+
+<div class="band" id="limits">
+<div>
+<h2>What HireLocal does not do</h2>
+<p>We would rather you know this before you sign.</p>
+<ul class="not">
+<li><strong>It sends nothing.</strong> Your recruiters send every link and message from their own phone or email.</li>
+<li><strong>It is not connected to Apna or WorkIndia.</strong> You upload the file you download there. Your contract with the job board must allow that.</li>
+<li><strong>It has no two-step sign-in yet.</strong> People sign in with their work email and a password.</li>
+<li><strong>It does not limit recruiters to certain jobs.</strong> Everyone you add sees all applications in your company.</li>
+<li><strong>It keeps the text of a résumé, not the file.</strong> Files are not scanned for viruses.</li>
+<li><strong>Its practice conversations mention Bengaluru.</strong> They speak of a flat near Yelahanka. Tell us early if you need another city.</li>
+</ul>
+</div>
+</div>
+
+<div class="band tint" id="asks">
+<div>
+<h2>Common questions</h2>
+<dl class="asks" style="margin-top:26px">
+<div><dt>Do applicants have to install anything?</dt><dd>No. Every page opens in the phone’s browser.</dd></div>
+<div><dt>Does an AI judge our applicants?</dt><dd>No. The search assistant finds words in your own records, for example everyone who mentioned CRM. No AI model reads the applications.</dd></div>
+<div><dt>Can we use our own web address?</dt><dd>Yes, for example careers.yourcompany.in. We tell you which DNS record to add. You can also start with an address of ours and change later.</dd></div>
+<div><dt>Can you see our applicants?</dt><dd>We look after the server, so it is technically possible. The agreement says who may do it and when.</dd></div>
+<div><dt>Which jobs does it suit?</dt><dd>Sales and marketing jobs in real estate, such as sales executive, telecaller, field sales or digital marketing. The exercises are written for these.</dd></div>
+<div><dt>What does it cost?</dt><dd>You get the price and the support hours with the agreement, after the demo.</dd></div>
+</dl>
+</div>
+</div>
+
+<div class="band night">
+<div>
+<h2>See it for yourself</h2>
+<p>Reply to the person who sent you this page and ask for the demo. It takes about 30 minutes. Bring your head of HR and one recruiter, and think of two or three openings you want to fill first.</p>
+</div>
+</div>
+</main>
+<footer><p>HireLocal. Screens from the demo of 23 December 2026, with invented people, companies and figures.</p></footer>
+
+<script>
+{
+const form = document.getElementById("ask"), said = document.getElementById("copied");
+document.getElementById("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(form.textContent);
+    said.textContent = "Copied. Paste it into an email.";
+  } catch {
+    getSelection().selectAllChildren(form);
+    said.textContent = "The form is selected. Copy it with Ctrl+C or a long press.";
+  }
+});
+}
+</script>
+</body>
+</html>

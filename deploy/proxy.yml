@@ -1,0 +1,21 @@
+# One proxy for the whole server. It owns ports 80 and 443 and renews HTTPS certificates.
+name: hirelocal-proxy
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    networks: [edge, web]
+    volumes:
+      - ${PROXY:?}:/etc/caddy:ro
+      - certificates:/data
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
+volumes:
+  certificates:
+networks:
+  edge:
+  web: {external: true, name: hirelocal-web}

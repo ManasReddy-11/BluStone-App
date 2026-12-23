@@ -1,0 +1,52 @@
+# One company. "hirelocal" starts this once per company, with its own secrets and data.
+name: hirelocal-${CLIENT:?}
+# Health checks run often only while starting. Small servers have little processor time to spare.
+x-common: &common
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
+services:
+  app:
+    <<: *common
+    image: hirelocal:${VERSION:?}
+    env_file: ${FOLDER:?}/app.env
+    environment:
+      HIRELOCAL_PRODUCTION: "1"
+      PGHOST: db
+      PGDATABASE: hirelocal
+      PGUSER: hirelocal
+    depends_on:
+      db: {condition: service_healthy}
+    networks:
+      data:
+      web: {aliases: ["${CLIENT}.app"]}
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    cap_drop: [ALL]
+    mem_limit: ${APP_MEMORY:-320m}
+    healthcheck: {interval: 5m, start_period: 60s, start_interval: 2s}
+  db:
+    <<: *common
+    image: postgres:17-alpine
+    env_file: ${FOLDER:?}/db.env
+    environment:
+      POSTGRES_DB: hirelocal
+      POSTGRES_USER: hirelocal
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30"]
+    networks: [data]
+    volumes: ["data:/var/lib/postgresql/data"]
+    shm_size: 128m
+    mem_limit: ${DB_MEMORY:-320m}
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -h 127.0.0.1 -U hirelocal -d hirelocal"]
+      interval: 5m
+      timeout: 5s
+      start_period: 5m
+      start_interval: 1s
+volumes:
+  data:
+networks:
+  # Neither network reaches the internet. Only the proxy does.
+  data: {internal: true}
+  web: {external: true, name: hirelocal-web}

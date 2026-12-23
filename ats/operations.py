@@ -12,6 +12,7 @@ from .models import Application, Slot, timezone
 from django import forms as f
 import datetime as dt
 from django.db import IntegrityError
+from django.views.decorators.http import require_POST
 
 CHECKS = [
     "Contact",
@@ -45,7 +46,37 @@ def calendar(r):
     if form.is_valid():
         log(r, "Created slot", form.save())
         return redirect(r.path)
-    return page(r, "calendar", form=form, slots=Slot.objects.order_by("start"))
+    slots = Slot.objects.select_related("application__job")
+    now = timezone.now()
+    return page(
+        r,
+        "calendar",
+        form=form,
+        upcoming=slots.filter(start__gt=now).order_by("start"),
+        past=slots.filter(start__lte=now).order_by("-start")[:50],
+    )
+
+
+@staff
+@require_POST
+@transaction.atomic
+def change_slot(r, id):
+    """Cancel a booking or remove an open time. Locks in the same order as booking()."""
+    a = Application.objects.select_for_update().filter(slot=id).first()
+    slot = get_object_or_404(
+        Slot.objects.select_for_update(), pk=id, start__gt=timezone.now()
+    )
+    if a and "cancel" in r.POST:
+        release(r, a)
+        a.save()
+        messages.success(r, f"Booking cancelled. Let {a.name} know, nothing was sent.")
+    elif "remove" in r.POST and not Application.all_records.filter(slot=slot).exists():
+        log(r, "Removed slot", slot)
+        slot.delete()
+        messages.success(r, "Time removed.")
+    else:
+        messages.error(r, "This time has just changed. Check it and try again.")
+    return redirect("/hr/interviews/")
 
 
 def available():
@@ -99,7 +130,9 @@ def booking(r):
     try:
         with transaction.atomic():
             a.slot = (
-                Slot.objects.get(pk=r.POST["slot"], start__gt=timezone.now())
+                Slot.objects.select_for_update().get(
+                    pk=r.POST["slot"], start__gt=timezone.now()
+                )
                 if r.POST.get("slot")
                 else None
             )

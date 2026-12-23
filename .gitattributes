@@ -1,0 +1,5 @@
+# Files that run on the Linux server need Linux line endings, even from a Windows checkout.
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+deploy/* text eol=lf
+.github/workflows/* text eol=lf

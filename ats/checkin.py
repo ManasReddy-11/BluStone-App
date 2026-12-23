@@ -9,6 +9,7 @@ from .models import Application, token
 from .views import page, log
 from .practice import LANG, lines
 from .normalization import digest
+from .operations import release
 from .speech import SpeechToTextProvider
 
 PROMPTS = dict(
@@ -157,6 +158,8 @@ def checkin(r):
                 )
                 log(r, "Candidate updated " + k, a)
             if k == "interest" and not skipped and value != "Interested":
+                if value == "Not interested":
+                    release(r, a)
                 return finish(r, a, state)
             a.save()
             return redirect(r.path)

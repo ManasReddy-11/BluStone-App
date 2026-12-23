@@ -11,7 +11,8 @@ Same-origin HTML routes. Mutations use session cookies, POST and Django CSRF tok
 |/voice/|Invited local mode only. POST audio and consent=yes. Returns text JSON.|
 |/booking/|GET ICS, POST slot UUID or blank for cancellation when scheduled.|
 |/login/ and /logout/|Session sign-in and POST sign-out|
-|/hr/|Staff filters q, stage, applied, job_id. Administrator POST exports CSV.|
+|/healthz/|Answers ok when the database answers. No other information.|
+|/hr/|Staff filters q, stage, source, applied, job_id, batch_id, queue and page. Administrator POST exports the filtered list as CSV without names, or every detail with full=1. With queue=due, erase=1 and confirm=ERASE plus the number of listed applications deletes them.|
 |/hr/jobs/ and /hr/campaigns/|Staff create, append UUID and slash to edit.|
 |/hr/person/{id}/|Staff records stage and notes. Administrator erasure requires confirm=ERASE and erase field.|
 |/hr/verify/{id}/ and /hr/outcome/{id}/|Staff evidence, interview and retention records|
@@ -21,7 +22,9 @@ Same-origin HTML routes. Mutations use session cookies, POST and Django CSRF tok
 |/invitation/ and /checkin/|POST invitation code then use session for voluntary check-in, assessment or portal.|
 |/hr/imports/{id}/errors/ and rollback/|Authorized error CSV and administrator POST with confirm=ROLLBACK.|
 |/hr/imports/|Staff with add_importbatch permission preview file or manual CSV against job and source. POST commit ticket and authorized confirmation within five minutes.|
-|/hr/interviews/ and /hr/reports/|Staff slots and aggregate metrics. Administrator saves cost.|
+|/hr/interviews/ and /hr/reports/|Staff slots and aggregate metrics. Append a slot UUID and POST cancel or remove. Administrator saves cost.|
+|/hr/team/|Administrator adds staff and gets a one-time password link. Append the account number and POST action=link, role, disable or enable.|
+|/hr/password/ and /set-password/{uid}/{token}/|Signed-in staff change their password. A one-time link sets the first one.|
 |/hr/settings/, /hr/correct/{id}/, /hr/audit/, /hr/health/|Administrator workplace gate, corrections, history and local rehearsal|
 
-Missing private sessions redirect or return 404. Invalid forms redisplay errors. Excessive requests receive 429. Body ceiling 3,000,000 bytes by Content-Length.
+Missing private sessions redirect or return 404. Invalid forms redisplay errors. More than 100 POST requests a minute from one address receive 429. For sign-in, private references, invitation codes and passwords the limit is 10. Body ceiling 3,000,000 bytes by Content-Length.

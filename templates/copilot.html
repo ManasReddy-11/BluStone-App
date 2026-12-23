@@ -1,12 +1,13 @@
 {% extends "base.html" %}
+{% load clock %}
 {% block body %}
-<div class=workhead><div><span class=opsTitle>Local · Read only</span><h1>HR copilot</h1></div><a href="/hr/">Candidate workspace →</a></div>
+<div class=workhead><div><span class=opsTitle>Read only</span><h1>HR copilot</h1></div><a href="/hr/">Candidate workspace →</a></div>
 <article class=result>
 <form method=post>{% csrf_token %}
 <label>Ask about recruitment<input name=question maxlength=240 value="{{question}}" placeholder="Find candidates with CRM skills"></label>
 <div class=row><label style="flex:1;min-width:210px">Candidate for profile questions<select name=candidate><option value="">No candidate selected</option>{% for x in choices %}<option value="{{x.id}}" {% if a.id == x.id %}selected{% endif %}>{{x.name}} · {{x.job}} · {{x.source}} · {{x.id|truncatechars:7}}</option>{% endfor %}</select></label>
 <button>Ask copilot</button></div></form>
-<small>English questions use local intent matching. Use a selected profile for facts, status or drafts. Nothing is sent.</small></article>
+<small>Ask in English. Facts, status and drafts need a selected candidate. The list shows the latest 300. For anyone older, choose Ask HR copilot on their profile. Nothing is sent.</small></article>
 {% if intent %}<article class=result aria-live=polite>
 {% if intent == 'blocked' %}I can retrieve job-related facts and draft messages. I cannot make hiring decisions, rank candidates, use sensitive criteria, or send messages.
 {% elif intent == 'unknown' %}I could not match this question reliably. Try one of the examples below.
@@ -19,7 +20,7 @@
 {% else %}<h2>{{a.name}}</h2><p>{{a.job}} · {{a.source}} · <a href="/hr/person/{{a.id}}/">Open source record →</a></p>
 {% if intent == 'profile' %}<h3>Reported facts · unverified</h3>{% for k,v in facts %}<p><strong>{{k}}</strong> · {{v}}</p>{% empty %}No job-related details recorded.{% endfor %}
 {% for fact in a.resume.facts %}<p>Résumé line {{fact.line}} · {{fact.quote}}</p>{% endfor %}
-{% for x in evidence %}<blockquote>{{x.topic}} · {{x.time}}<br>{{x.excerpt}}{% if x.truncated %}…{% endif %}</blockquote>{% endfor %}
+{% for x in evidence %}<blockquote>{{x.topic}} · {{x.time|when}}<br>{{x.excerpt}}{% if x.truncated %}…{% endif %}</blockquote>{% endfor %}
 {% elif intent == 'status' %}<p>{{a.stage}} · {{a.contact_status}} · {{a.interest}}</p><p>Interview availability · {{a.availability|default:"Unknown"}}</p><p>Booking · {{a.slot|default:"None"}}</p>
 {% for event in a.review.contacts reversed %}<p>{{event.at}} · {{event.channel}} · {{event.contact}} · {{event.interest}}</p>{% endfor %}
 {% elif intent == 'draft' %}<label>Draft for review only<textarea>{{draft}}</textarea></label>Verify the stage, permissions, recipient and approved channel before use.{% endif %}

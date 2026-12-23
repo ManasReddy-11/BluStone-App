@@ -1,3 +1,5 @@
 # DECISION LOG
 
 Empty Windows workspace, no usable global Python, Node, Git, Docker, psql or Ollama. Ryzen 5700G, 27.9 GiB visible RAM, 15.8 free, RTX 3060 Ti 8192 MiB via nvidia-smi, integrated Radeon, about 364 GB free disk. Choose Django 5.2 LTS server-rendered monolith before implementation for built-in CSRF, identity, templating, forms and migrations with one runtime. Trade React interactions and standalone API for simpler operation. SQLite single-machine demo, PostgreSQL for concurrent use. Separate database, process, hostname and secret per organization.
+
+**23 December 2026 · Hosting for clients.** One small server runs several companies, each with its own app container, PostgreSQL database, network, secrets and encrypted copies. This costs about ₹222 a month per client. A platform that runs containers for you starts at $13 per client and has no Indian location. A shared database for all companies would be cheaper to run, but one mistake in a query could show one company's applicants to another. The price of this choice is an outage of a few hours and up to one day of lost work if the server fails. Costs and tests are in [Hosting](HOSTING.md).

@@ -2,6 +2,8 @@
 
 **Decision proposed on 22 December 2026** · One Indian employer per deployment · [Current architecture](ARCHITECTURE.md) · [Launch checklist](LAUNCH_CHECKLIST.md)
 
+> **Most clients do not need this plan.** The [hosting kit](HOSTING.md) runs several clients on one server for about ₹222 a month each. Use this redundant plan when a client cannot accept an outage of a few hours or the loss of up to one day of work. Since it was written, the kit has added production settings, shared previews and limits, a health page, staff accounts and encrypted nightly copies. MFA, access per job and manager-only reports are still open.
+
 Start with one real estate employer hiring sales and marketing staff. Keep Django and give each employer a private PostgreSQL database in Mumbai. For the first demonstration use synthetic applications. Choose the redundant setup before the employer depends on the service for daily hiring.
 
 **Current state** — The repository contains a local demo. This plan creates no accounts, transfers no applicant data and authorizes no spend. The cost model assumes an India-based team, an operator who can maintain Linux and a separate environment for each employer. Confirm those assumptions with the first customer.

@@ -1,3 +1,5 @@
 # PRIVACY AND SECURITY
 
 [Act commencement](https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf) and [Rules](https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf) use staggered publication, one-year and eighteen-month windows from November 2025. Do not assume all substantive obligations already apply. Counsel must verify effective dates, amendments, notices, lawful grounds, rights handling, processor contracts, breach procedures, children's data and deletion schedules before use. Separate talent consent, limit access and purge expired data including backups. [OWASP uploads](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) motivates format and size limits, isolation and scanning. Synthetic only until reviewed.
+
+The notice on the careers page names the company and is version 1. Below it applicants see the company's own text or link from Settings. The app records the notice version and the time of consent with each application. It does not record the company's own text. Keep a dated copy whenever you change it.

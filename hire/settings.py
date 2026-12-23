@@ -1,14 +1,32 @@
 from pathlib import Path
 import os, secrets
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+HOSTS = [
+    h.strip().lower() for h in os.getenv("HIRELOCAL_HOSTS", "").split(",") if h.strip()
+]
+PUBLIC_URL = f"https://{HOSTS[0]}" if HOSTS else "http://127.0.0.1:8000"
+DEMO = os.getenv("HIRELOCAL_DEMO") == "1"
+# Set by the hosting kit. Missing or unsafe settings then stop the app instead of falling back.
+PRODUCTION = os.getenv("HIRELOCAL_PRODUCTION") == "1"
+if PRODUCTION:
+    needed = [
+        k for k in ("PGHOST", "PGDATABASE", "PGUSER", "PGPASSWORD") if not os.getenv(k)
+    ]
+    if len(os.getenv("SECRET_KEY", "")) < 50:
+        needed.append("SECRET_KEY of at least 50 characters")
+    if not HOSTS or any(h.startswith((".", "*")) for h in HOSTS):
+        needed.append("HIRELOCAL_HOSTS as exact host names")
+    if needed:
+        raise ImproperlyConfigured("Production needs " + ", ".join(needed) + ".")
 key = BASE_DIR / ".secret"
 if not os.getenv("SECRET_KEY") and not key.exists():
     key.write_text(secrets.token_urlsafe(64))
 SECRET_KEY = os.getenv("SECRET_KEY") or key.read_text()
 DEBUG = False
 STATIC_URL = "/static/"
-ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", *HOSTS]
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -56,16 +74,41 @@ if os.getenv("PGHOST"):
         USER=os.environ["PGUSER"],
         PASSWORD=os.environ["PGPASSWORD"],
         HOST=os.environ["PGHOST"],
+        CONN_MAX_AGE=60,
+        CONN_HEALTH_CHECKS=True,
     )
+    # Import previews and request limits are shared by every app process.
+    CACHES = {
+        "default": dict(
+            BACKEND="django.core.cache.backends.db.DatabaseCache",
+            LOCATION="shared_state",
+            OPTIONS={"MAX_ENTRIES": 10000},
+        )
+    }
 TIME_ZONE = "Asia/Kolkata"
 USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 SESSION_COOKIE_AGE = 7200
 SESSION_COOKIE_SAMESITE = "Strict"
-SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = os.getenv("HTTPS") == "1"
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = PRODUCTION or os.getenv("HTTPS") == "1"
 if SESSION_COOKIE_SECURE:
     SECURE_SSL_REDIRECT = True
+    SECURE_REDIRECT_EXEMPT = [r"^healthz/$"]
     SECURE_HSTS_SECONDS = 3600
+if PRODUCTION:
+    # Companies can be sibling subdomains. Browsers refuse these cookie names from a sibling.
+    SESSION_COOKIE_NAME = "__Host-session"
+    CSRF_COOKIE_NAME = "__Host-csrf"
+    # Without this, server errors in production would leave no trace at all.
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "handlers": {"console": {"class": "logging.StreamHandler"}},
+        "loggers": {
+            "django.request": {"handlers": ["console"], "level": "ERROR"},
+            "django.security.DisallowedHost": {"handlers": [], "propagate": False},
+        },
+    }
 SECURE_REFERRER_POLICY = "same-origin"
 LOGIN_URL = "/login/"
 LOGIN_REDIRECT_URL = "/hr/"

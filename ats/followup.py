@@ -11,6 +11,8 @@ from .views import staff, log, page
 from .forms import duplicates
 from .models import Application, MatchReview, Source, token
 from .intake import DEFAULT_MESSAGE
+from .operations import release
+from django.conf import settings
 
 CONTACT = ["Not contacted", "Attempted", "Contacted", "Do not contact"]
 INTEREST = ["Unknown", "Interested", "Not interested", "Follow up later"]
@@ -74,6 +76,7 @@ def contact(r, id):
     a.interest = r.POST["interest"]
     if a.contact_status == "Do not contact" or a.interest == "Not interested":
         cancel(a)
+        release(r, a)
     if a.contact_status == "Contacted":
         a.review["contacted"] = True
     a.review.setdefault("contacts", []).append(
@@ -144,6 +147,7 @@ def invite(r, id):
         "invite",
         a=a,
         url=url,
+        local=not settings.HOSTS,
         draft=template.replace("{link}", url).replace("{job}", a.job.title),
     )
 

@@ -142,7 +142,11 @@ def integrations(r):
     for name, provider in BOARDS.items():
         cfg = config_for(name)
         history = ImportBatch.objects.filter(source=name).order_by("-created")
-        rows = list(Application.objects.filter(source=name, imported__isnull=False))
+        rows = list(
+            Application.objects.filter(source=name, imported__isnull=False).defer(
+                "resume", "answer"
+            )
+        )
         try:
             days, demo = policy(cfg)
         except ImportProblem:

@@ -1,4 +1,4 @@
-<div class=scroll><table>
+{% load money %}<div class=scroll><table class=fit>
 <tr><th>Source</th><th>Received</th><th>Unique*</th><th>Contacted</th><th>Interested</th><th>Attended</th><th>Offers</th><th>Hired</th><th>Joined</th><th>90 d</th><th>₹ / hire</th><th>₹ / 90 d</th></tr>
-{% for x in summary %}<tr><td><a href="/hr/?source={{x.source}}">{{x.source}}</a></td><td>{{x.received}}</td><td>{{x.unique}}</td><td>{{x.contacted}}</td><td>{{x.interested}}</td><td>{{x.attended}}</td><td>{{x.offers}}</td><td>{{x.hired}}</td><td>{{x.joined}}</td><td>{{x.retained}}</td><td>{{x.cph}}</td><td>{{x.cpr}}</td></tr>{% endfor %}
+{% for x in summary %}<tr><td><a href="/hr/?source={{x.source}}">{{x.source}}</a></td><td>{{x.received}}</td><td>{{x.unique}}</td><td>{{x.contacted}}</td><td>{{x.interested}}</td><td>{{x.attended}}</td><td>{{x.offers}}</td><td>{{x.hired}}</td><td>{{x.joined}}</td><td>{{x.retained}}</td><td>{{x.cph|rupees}}</td><td>{{x.cpr|rupees}}</td></tr>{% endfor %}
 </table></div><p><small>Counts use retained applications. *Estimated distinct candidates. Missing costs or zero denominators appear as a dash. Use fees for the same period.</small></p>

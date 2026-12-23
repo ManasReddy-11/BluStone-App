@@ -2,7 +2,11 @@
 
 [Production plan and budget](PRODUCTION_PLAN.md) · [Known limitations](KNOWN_LIMITATIONS.md) · [Import policy](CANDIDATE_IMPORT_GUIDE.md)
 
-**Release status — planning only.** All items below are open. Use a synthetic environment for rehearsal. Record the owner, date, release revision and a link to evidence for each completed check. Keep secrets and applicant information out of the evidence.
+For a client on the [hosting kit](HOSTING.md), start with the shorter [go-live check](CLIENT_ONBOARDING.md#go-live-check). This list goes deeper, for larger clients and the [redundant plan](PRODUCTION_PLAN.md).
+
+**What the kit already does.** Production settings that refuse to start half configured, one address and separate secrets per company, limits and previews shared by all app processes, a health page, a repeatable build with tests on both databases, one-time password links, daily deletion of expired imports, encrypted copies in two places, alerts for a missed night, and restore with outstanding erasures. [What was tested](HOSTING.md#what-was-tested) has the evidence from a simulated server. Owners still have to confirm each item on the real one.
+
+**Release status.** All items below are open. Use a synthetic environment for rehearsal. Record the owner, date, release revision and a link to evidence for each completed check. Keep secrets and applicant information out of the evidence.
 
 ## 1. Confirm scope · HR lead and operator
 

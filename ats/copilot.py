@@ -9,7 +9,7 @@ from .intents import classify
 from .models import Application, Source
 from .practice import evidence_summary
 from .reports import metrics
-from .views import staff, page, log
+from .views import staff, page, log, claims
 
 EXAMPLES = [
     "Compare recruitment sources",
@@ -139,7 +139,7 @@ def copilot(r):
     query = r.POST.get("question", "").strip()[:240]
     intent = classify(query) if query else ""
     selected = r.POST.get("candidate") or r.GET.get("candidate")
-    rows = Application.objects.select_related("job", "slot")
+    rows = Application.objects.select_related("job", "slot").defer("resume")
     a = None
     if selected:
         try:
@@ -155,8 +155,15 @@ def copilot(r):
         intent=intent,
         a=a,
         examples=EXAMPLES,
-        choices=rows.only("name", "source", "job__title", "slot__start").order_by(
-            "name", "id"
+        # Everyone else is one click away through "Ask HR copilot" on their profile.
+        choices=sorted(
+            {
+                *Application.objects.select_related("job")
+                .only("name", "source", "job__title")
+                .order_by("-created")[:300],
+                *([a] if a else []),
+            },
+            key=lambda x: (x.name.casefold(), str(x.pk)),
         ),
     )
     if intent == "analytics":
@@ -167,20 +174,7 @@ def copilot(r):
         if intent == "draft":
             ctx["draft"] = draft(a, query.casefold())
         if intent == "profile":
-            ctx["facts"] = [
-                (k, v)
-                for k, v in [
-                    ("Experience", a.experience),
-                    ("Skills", a.skills),
-                    ("Qualification", a.qualification),
-                    ("Languages", a.languages),
-                    ("Notice", a.notice),
-                    ("Salary expectations", a.expectations),
-                    ("Interview availability", a.availability),
-                    ("Application answer", a.answer),
-                ]
-                if v
-            ]
+            ctx["facts"] = claims(a)
             ctx["evidence"] = evidence_summary(a.assessment)
     if query:
         log(

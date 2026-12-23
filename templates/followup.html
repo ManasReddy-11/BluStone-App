@@ -1,4 +1,4 @@
-<h3>Contact and interest</h3>
+{% load clock %}<h3>Contact and interest</h3>
 <form method=post action="/hr/person/{{a.pk}}/contact/">{% csrf_token %}
 <label>Contact status<select name=contact>{% for s in contact_choices %}<option {% if a.contact_status == s %}selected{% endif %}>{{s}}</option>{% endfor %}</select></label>
 <label>Candidate interest<select name=interest>{% for s in interest_choices %}<option {% if a.interest == s %}selected{% endif %}>{{s}}</option>{% endfor %}</select></label>
@@ -14,8 +14,8 @@
 {% for key,label,missing in checklist %}<p><label><input type=checkbox name=fields value="{{key}}" {% if missing %}checked{% endif %}> {{label}} · {% if missing %}missing{% else %}flag as outdated{% endif %}</label></p>{% endfor %}
 <label><input type=checkbox name=permission required> I verified contact permission and the need for these questions.</label>
 <p>Creating a link replaces any unused invitation for this application.</p><button>Create check-in link</button></form></details>{% endif %}
-{% if a.review.answers %}<details><summary>Candidate updates</summary>{% for x in a.review.answers %}<p>{{x.label}} · {{x.answer}}<br><small>{{x.at}} · Previous response {{x.previous|default:"—"}}</small></p>{% endfor %}</details>{% endif %}
-{% if a.invitation_until %}<form action="/hr/person/{{a.pk}}/invite/" method=post>{% csrf_token %}<p>{{a.invitation_stage}} link expires {{a.invitation_until}} IST</p><button name=revoke>Revoke unused invitation</button></form>{% endif %}
+{% if a.review.answers %}<details><summary>Candidate updates</summary>{% for x in a.review.answers %}<p>{{x.label}} · {{x.answer}}<br><small>{{x.at|when}} · Previous response {{x.previous|default:"—"}}</small></p>{% endfor %}</details>{% endif %}
+{% if a.invitation_until %}<form action="/hr/person/{{a.pk}}/invite/" method=post>{% csrf_token %}<p>{{a.invitation_stage}} link expires {{a.invitation_until|when}} IST</p><button name=revoke>Revoke unused invitation</button></form>{% endif %}
 {% if a.stage == 'Assessment invited' or a.stage == 'Interview scheduled' %}
 <form method=post action="/hr/person/{{a.pk}}/invite/">{% csrf_token %}
 {% if a.contact_status != 'Do not contact' and a.interest != 'Not interested' %}
