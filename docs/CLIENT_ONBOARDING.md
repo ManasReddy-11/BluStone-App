@@ -15,7 +15,7 @@ How to take a client from the first call to daily use. Setting up takes minutes.
 
 The client page explains the product with real screens, the six steps, what the client has to prepare, how the data is kept and the limits. Its source is in [client-page](client-page/index.html).
 
-- **As a link.** Share the claude.ai artifact made from it, or put the folder on any web host.
+- **As a link.** Put the folder on any web host.
 - **Keep it true.** It describes the hosting in [this guide](HOSTING.md). If you host differently, change the section about data.
 - **It refers to your agreement.** So the agreement has to say: price and support hours, where the server and the copies are, who on your side may open the client's data and when, the limits below, and what happens to the data at the end.
 
